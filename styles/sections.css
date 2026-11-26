@@ -28,6 +28,7 @@
   color: var(--accent-3);
   letter-spacing: 0.02em;
   margin: 2.75rem 0 2rem;
+  min-height: 2.8em;
 }
 .cta-row {
   display: flex;
@@ -55,7 +56,7 @@
   background: var(--accent);
   color: #000;
 }
-.btn-primary:hover { background: #d6ff3a; }
+.btn-primary:hover { filter: brightness(1.08); }
 .btn-ghost {
   background: transparent;
   border-color: rgba(255,255,255,0.25);
@@ -138,7 +139,7 @@
   .dial-proof { transition: none; }
   .marquee-track { animation: none; transform: none; }
   .hero, body { animation: none !important; filter: none !important; }
-  .scanlines, .transmission-glitch, .acid-invert { display: none; }
+  .scanlines, .transmission-glitch, .acid-invert, .receiving { display: none; }
 }
 
 /* ---------- Hero meta ---------- */

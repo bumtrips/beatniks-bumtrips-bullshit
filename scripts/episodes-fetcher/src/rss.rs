@@ -65,13 +65,27 @@ fn strip_cdata(s: &str) -> String {
 }
 
 fn grab(block: &str, tag: &str) -> Option<String> {
-    let open = format!("<{tag}>");
+    let prefix = format!("<{tag}");
     let close = format!("</{tag}>");
-    let open_pos = block.find(&open)?;
-    let after_open = open_pos + open.len();
-    let close_pos = block[after_open..].find(&close)? + after_open;
-    let raw = &block[after_open..close_pos];
-    Some(strip_cdata(raw).trim().to_string())
+    let mut search_from = 0;
+    while let Some(rel) = block[search_from..].find(&prefix) {
+        let open_pos = search_from + rel;
+        let after_name = open_pos + prefix.len();
+        let next_byte = block.as_bytes().get(after_name).copied();
+        if matches!(next_byte, Some(b'>') | Some(b' ') | Some(b'\t') | Some(b'\n') | Some(b'\r')) {
+            let gt_rel = block[after_name..].find('>')?;
+            let tag_end = after_name + gt_rel;
+            if block.as_bytes().get(tag_end.saturating_sub(1)) == Some(&b'/') {
+                return None;
+            }
+            let content_start = tag_end + 1;
+            let close_pos = block[content_start..].find(&close)? + content_start;
+            let raw = &block[content_start..close_pos];
+            return Some(strip_cdata(raw).trim().to_string());
+        }
+        search_from = after_name;
+    }
+    None
 }
 
 fn grab_ns(block: &str, primary: &str, fallback: &str) -> Option<String> {
@@ -112,5 +126,23 @@ mod tests {
         assert_eq!(eps[0].duration, "10");
         assert_eq!(eps[1].title, "B");
         assert_eq!(eps[1].duration, "20");
+    }
+
+    #[test]
+    fn parses_attributed_guid_and_cdata_without_prefix_collision() {
+        let xml = r#"<rss><channel>
+            <item>
+              <guidfoo>wrong</guidfoo>
+              <title><![CDATA[Hello World]]></title>
+              <link>https://podcasters.spotify.com/pod/show/x/episodes/y</link>
+              <pubDate>Thu, 01 Oct 2026 08:10:59 GMT</pubDate>
+              <itunes:duration>00:39:10</itunes:duration>
+              <guid isPermaLink="false">abc-123-guid</guid>
+            </item>
+        </channel></rss>"#;
+        let eps = parse(xml);
+        assert_eq!(eps.len(), 1);
+        assert_eq!(eps[0].title, "Hello World");
+        assert_eq!(eps[0].guid, "abc-123-guid");
     }
 }

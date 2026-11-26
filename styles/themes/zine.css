@@ -12,7 +12,7 @@ html[data-theme="zine"] {
   --line: rgba(26, 26, 26, 0.18);
   --serif: "Special Elite", "Courier Prime", "Courier New", monospace;
   --body: "Crimson Pro", Georgia, "Times New Roman", serif;
-  --mono: "Courier Prime", "Courier New", monospace;
+  --mono: ui-monospace, "Courier New", monospace;
 }
 html[data-theme="zine"] body {
   background-image:
@@ -38,6 +38,7 @@ html[data-theme="zine"] .transmission-glitch,
 html[data-theme="zine"] .acid-invert { display: none; }
 html[data-theme="zine"] .btn { border-radius: 2px; }
 html[data-theme="zine"] .btn-primary { background: var(--accent); color: var(--bg); }
+html[data-theme="zine"] .btn-primary:hover { background: var(--accent-3); color: var(--bg); filter: none; }
 /* Fix btn-ghost fg contrast: was var(--fg)=#1a1a1a on var(--bg-elev)=#ebe3d0 = 1.21 (invisible).
    Make btn-ghost transparent so fg contrasts against the section background instead. */
 html[data-theme="zine"] .btn-ghost { background: transparent; border-color: var(--fg); color: var(--fg); }

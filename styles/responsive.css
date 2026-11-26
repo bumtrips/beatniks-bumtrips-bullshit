@@ -1,17 +1,10 @@
 /* ---------- P2: Mobile / responsive UX ---------- */
 @media (max-width: 480px) {
-  /* P2.2: Brand-name truncates so the nav fits. */
-  .brand-name {
-    max-width: 28vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.78rem;
-  }
   .header-wrap {
     gap: 6px;
     flex-wrap: nowrap;
   }
+  .theme-auto-btn { padding: 8px; font-size: 0.68rem; }
   /* P2.4: Pull-quote scales down on small screens. */
   .pull { font-size: clamp(1.25rem, 4.5vw, 1.6rem); }
   .display { font-size: clamp(2.2rem, 10vw, 4rem); }

@@ -1,7 +1,4 @@
-// 1. Typewriter effect on the hero tagline — cycles through a
-//    curated list of quotes pulled from the show's own descriptions
-//    and brand-aligned lines. Each quote types in, holds for a
-//    beat, then erases before the next one starts.
+// 1. Typewriter effect on the hero tagline — cycles through curated quotes.
 (function typewriter() {
   var el = document.getElementById('tagline-typewriter');
   if (!el) return;
@@ -23,56 +20,56 @@
   ];
 
   if (reduce) {
-    // No typing animation; just cycle whole strings every 5 s.
     el.textContent = QUOTES[0];
-    var ridx = 0;
-    setInterval(function () {
-      ridx = (ridx + 1) % QUOTES.length;
-      el.textContent = QUOTES[ridx];
-    }, 5000);
     return;
   }
 
   var qIdx = 0;
   var i = 0;
   var erasing = false;
+  var pendingTimer = null;
 
   function tick() {
+    pendingTimer = null;
+    if (document.hidden) return;
     var text = QUOTES[qIdx];
     if (!erasing) {
-      // Typing forward.
       if (i <= text.length) {
         el.textContent = text.slice(0, i);
         i++;
-        setTimeout(tick, 38 + Math.random() * 60);
+        pendingTimer = setTimeout(tick, 38 + Math.random() * 60);
       } else {
-        // Fully typed — hold for 4.2 s so the eye can read it.
         erasing = true;
-        setTimeout(tick, 4200);
+        pendingTimer = setTimeout(tick, 4200);
       }
     } else {
-      // Erasing backward, faster than typing.
       if (i > 0) {
         el.textContent = text.slice(0, i - 1);
         i--;
-        setTimeout(tick, 18);
+        pendingTimer = setTimeout(tick, 18);
       } else {
-        // Erased — move to the next quote after a brief breath.
         erasing = false;
         qIdx = (qIdx + 1) % QUOTES.length;
-        setTimeout(tick, 300);
+        pendingTimer = setTimeout(tick, 300);
       }
     }
   }
 
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !pendingTimer) {
+      pendingTimer = setTimeout(tick, 300);
+    }
+  });
+
   tick();
 })();
 
-// 2. Konami code easter egg: ↑↑↓↓←→←→BA reveals a transmission.
+// 2. Konami code easter egg: up up down down left right left right B A.
 (function konami() {
   var seq = [38,38,40,40,37,39,37,39,66,65];
   var buf = [];
   var msg = document.getElementById('konami-msg');
+  if (!msg) return;
   window.addEventListener('keydown', function (e) {
     buf.push(e.keyCode);
     if (buf.length > seq.length) buf.shift();
@@ -85,26 +82,30 @@
   });
 })();
 
-// 3. Rare transmission glitch — toggle a class on <body> for ~120ms at random intervals.
+// 3. Rare transmission glitch — toggle a class on <body> for ~110ms at random intervals.
 (function glitch() {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
   function fire() {
-    document.body.classList.add('glitch-on');
-    setTimeout(function () { document.body.classList.remove('glitch-on'); }, 110);
-    setTimeout(fire, 18000 + Math.random() * 32000); // every 18–50s
+    if (!document.hidden) {
+      document.body.classList.add('glitch-on');
+      setTimeout(function () { document.body.classList.remove('glitch-on'); }, 110);
+    }
+    setTimeout(fire, 18000 + Math.random() * 32000);
   }
   setTimeout(fire, 9000);
 })();
 
-// 4. Acid flashbacks — rare full-page colour invert.
+// 4. Acid flashbacks — rare full-page colour invert (gated behind AUTO mode).
 (function acid() {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
   function fire() {
-    document.body.classList.add('acid-on');
-    setTimeout(function () { document.body.classList.remove('acid-on'); }, 720);
-    setTimeout(fire, 28000 + Math.random() * 38000); // every 28–66s
+    if (!document.hidden && document.documentElement.getAttribute('data-auto') === 'on') {
+      document.body.classList.add('acid-on');
+      setTimeout(function () { document.body.classList.remove('acid-on'); }, 720);
+    }
+    setTimeout(fire, 28000 + Math.random() * 38000);
   }
   setTimeout(fire, 14000);
 })();
@@ -113,9 +114,11 @@
 (function receiving() {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
+  var listEl = document.querySelector('[data-ep-count]');
+  var epCount = (listEl && listEl.getAttribute('data-ep-count')) || '227';
   var phrases = [
-    'RECEIVING · BERLIN ↔ SANTA CRUZ',
-    'DECODING · 226 transmissions',
+    'RECEIVING · BERLIN \u2194 SANTA CRUZ',
+    'DECODING · ' + epCount + ' transmissions',
     'CARRIER · ON THE AIR',
     'SIGNAL · LOCKED',
     'SCANNING · FIELD FREQ',
@@ -126,10 +129,12 @@
   node.setAttribute('aria-hidden', 'true');
   document.body.appendChild(node);
   function fire() {
-    var p = phrases[Math.floor(Math.random() * phrases.length)];
-    node.textContent = '↳ ' + p;
-    node.classList.add('show');
-    setTimeout(function () { node.classList.remove('show'); }, 1800);
+    if (!document.hidden) {
+      var p = phrases[Math.floor(Math.random() * phrases.length)];
+      node.textContent = '↳ ' + p;
+      node.classList.add('show');
+      setTimeout(function () { node.classList.remove('show'); }, 1800);
+    }
     setTimeout(fire, 7000 + Math.random() * 9000);
   }
   setTimeout(fire, 5500);

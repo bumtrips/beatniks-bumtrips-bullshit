@@ -1,24 +1,33 @@
-// 6. Theme cycling — random theme picks, two triggers:
-//    (a) auto-rotate timer (1-2.5 min between rotations)
-//    (b) scroll activity (600px cumulative within a 30s cooldown)
-//    Both fire the acid-trip transition. Either trigger resets
-//    the other clock so we never get two swaps back-to-back.
+// Theme cycling + persistence + Auto/Lock control.
+// Scroll-triggered theme flips are intentionally disabled so reading and
+// audio scrubbing never get interrupted by sudden light/dark inversions.
 (function themes() {
   var THEMES = ['cyber', 'zine', 'radio', 'desert', 'temple', 'brutalist'];
   var TRIP_MS = 720;
-  var AUTO_MIN_MS = 30000;          // 30s minimum between auto-rotations
-  var AUTO_RAND_MS = 30000;         // up to +30s of randomness
-  var FIRST_AUTO_DELAY_MS = 5000;   // first auto-rotation 5s after page load
-  var SCROLL_THRESHOLD_PX = 300;    // cumulative scroll distance to fire
-  var SCROLL_COOLDOWN_MS = 15000;   // 15s between scroll-triggered swaps
+  var AUTO_MIN_MS = 30000;
+  var AUTO_RAND_MS = 30000;
+  var KEY_THEME = 'bbb.theme';
+  var KEY_AUTO = 'bbb.auto';
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var idx = 0;
-  var autoTimer = null;
   var root = document.documentElement;
+  var autoTimer = null;
+
+  function storeGet(k) {
+    try { return window.localStorage.getItem(k); } catch (e) { return null; }
+  }
+  function storeSet(k, v) {
+    try { window.localStorage.setItem(k, v); } catch (e) {}
+  }
+
+  var savedTheme = storeGet(KEY_THEME);
+  var idx = savedTheme ? THEMES.indexOf(savedTheme) : 0;
+  if (idx < 0) idx = 0;
+
+  var savedAuto = storeGet(KEY_AUTO);
+  var autoEnabled = !reduce && (savedAuto === null ? true : savedAuto === 'on');
 
   function pickRandomNext() {
-    // Avoid landing on the current theme (would be a no-op trip).
     if (THEMES.length <= 1) return 0;
     var next;
     do { next = Math.floor(Math.random() * THEMES.length); }
@@ -27,21 +36,18 @@
   }
 
   // Lazy-load the Google Fonts URL that covers a theme's typography.
-  // Cyber is already loaded in <head>; the dedupe map prevents duplicates.
+  // Cyber (and Space Mono used by radio) already load eagerly in <head>.
   var fontLoadUrls = {};
   function ensureThemeFonts(theme) {
-    if (theme === 'cyber') return; // cyber faces already load eagerly in <head>
     var url;
     if (theme === 'zine') {
       url = 'https://fonts.googleapis.com/css2?family=Special+Elite&family=Crimson+Pro:wght@400&display=swap';
-    } else if (theme === 'radio') {
-      url = 'https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap';
     } else if (theme === 'desert') {
       url = 'https://fonts.googleapis.com/css2?family=Yeseva+One&family=Source+Sans+3:wght@400&display=swap';
     } else if (theme === 'temple') {
       url = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@400&display=swap';
     } else {
-      return; // brutalist uses system fonts
+      return;
     }
     if (fontLoadUrls[url]) return;
     fontLoadUrls[url] = true;
@@ -52,6 +58,50 @@
     document.head.appendChild(l);
   }
 
+  var cycleBtn = document.getElementById('theme-cycle');
+  var autoBtn = document.getElementById('theme-auto');
+
+  function syncControls() {
+    var name = THEMES[idx];
+    if (cycleBtn) {
+      var label = 'Theme: ' + name + ' — cycle to next theme';
+      cycleBtn.setAttribute('aria-label', label);
+      cycleBtn.setAttribute('title', label);
+    }
+    root.setAttribute('data-auto', autoEnabled ? 'on' : 'off');
+    if (autoBtn) {
+      if (reduce) {
+        autoBtn.hidden = true;
+      } else {
+        autoBtn.hidden = false;
+        autoBtn.setAttribute('aria-pressed', autoEnabled ? 'true' : 'false');
+        autoBtn.textContent = autoEnabled ? 'AUTO' : 'LOCK';
+        autoBtn.setAttribute(
+          'aria-label',
+          autoEnabled
+            ? 'Auto theme rotation and flashes: on — click to lock'
+            : 'Auto theme rotation and flashes: locked — click to enable'
+        );
+      }
+    }
+  }
+
+  function clearAuto() {
+    if (autoTimer) {
+      clearTimeout(autoTimer);
+      autoTimer = null;
+    }
+  }
+
+  function scheduleAuto() {
+    clearAuto();
+    if (reduce || !autoEnabled || document.hidden) return;
+    var delay = AUTO_MIN_MS + Math.random() * AUTO_RAND_MS;
+    autoTimer = setTimeout(function () {
+      apply(pickRandomNext(), true);
+    }, delay);
+  }
+
   function apply(nextIdx, withTrip) {
     idx = ((nextIdx % THEMES.length) + THEMES.length) % THEMES.length;
     if (withTrip && !reduce) {
@@ -60,45 +110,43 @@
     }
     root.setAttribute('data-theme', THEMES[idx]);
     ensureThemeFonts(THEMES[idx]);
-    // Any swap resets the auto-rotate clock.
+    syncControls();
     scheduleAuto();
   }
 
-  function scheduleAuto() {
-    if (autoTimer) clearTimeout(autoTimer);
-    var delay = AUTO_MIN_MS + Math.random() * AUTO_RAND_MS;
-    autoTimer = setTimeout(function () {
-      apply(pickRandomNext(), true);
-    }, delay);
-  }
-
-  // Scroll trigger — accumulate scroll distance; fire when the
-  // threshold is crossed AND the cooldown has elapsed.
-  if (!reduce) {
-    var lastY = window.scrollY || 0;
-    var accum = 0;
-    var lastScrollSwap = 0;
-    window.addEventListener('scroll', function () {
-      var y = window.scrollY;
-      accum += Math.abs(y - lastY);
-      lastY = y;
-      var now = Date.now();
-      if (accum >= SCROLL_THRESHOLD_PX && (now - lastScrollSwap) >= SCROLL_COOLDOWN_MS) {
-        accum = 0;
-        lastScrollSwap = now;
-        apply(pickRandomNext(), true);
-      }
-    }, { passive: true });
-  }
-
-  var btn = document.getElementById('theme-cycle');
-  if (btn) {
-    btn.addEventListener('click', function () {
-      apply(pickRandomNext(), true);
+  if (cycleBtn) {
+    cycleBtn.addEventListener('click', function () {
+      // Manual pick switches sequentially and locks auto-rotation so the choice sticks.
+      autoEnabled = false;
+      storeSet(KEY_AUTO, 'off');
+      var next = (idx + 1) % THEMES.length;
+      storeSet(KEY_THEME, THEMES[next]);
+      apply(next, true);
     });
   }
 
-  // Start at default (cyber). Auto-rotate kicks off after a beat.
-  apply(0, false);
-  if (!reduce) setTimeout(scheduleAuto, FIRST_AUTO_DELAY_MS);
+  if (autoBtn) {
+    autoBtn.addEventListener('click', function () {
+      if (reduce) return;
+      autoEnabled = !autoEnabled;
+      storeSet(KEY_AUTO, autoEnabled ? 'on' : 'off');
+      if (!autoEnabled) storeSet(KEY_THEME, THEMES[idx]);
+      syncControls();
+      if (autoEnabled) {
+        scheduleAuto();
+      } else {
+        clearAuto();
+      }
+    });
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      clearAuto();
+    } else {
+      scheduleAuto();
+    }
+  });
+
+  apply(idx, false);
 })();

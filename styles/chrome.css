@@ -41,6 +41,38 @@
   font-size: 0.95rem;
 }
 .brand-name { white-space: nowrap; }
+.header-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.theme-auto-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--fg-mute);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 10px;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+.theme-auto-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.theme-auto-btn:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+}
 .theme-cycle-btn {
   background: transparent;
   border: 1px solid var(--line);
@@ -48,7 +80,6 @@
   font-family: var(--mono);
   font-size: 0.85rem;
   padding: 8px 10px;
-  margin-left: 6px;
   min-height: 44px;
   min-width: 44px;
   border-radius: 6px;
@@ -100,7 +131,7 @@
 /* ---------- Marquee (scrolling episode strip) ---------- */
 .marquee {
   position: sticky;
-  top: 73px;
+  top: calc(73px + env(safe-area-inset-top));
   z-index: 4;
   background: var(--bg);
   border-bottom: 1px solid var(--line);

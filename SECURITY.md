@@ -35,13 +35,9 @@ Preferred channels:
 1. **Open a regular issue** at
    <https://github.com/bumtrips/beatniks-bumtrips-bullshit/issues/new/choose>
    for non-sensitive reports (broken link, typo, suspicious URL).
-2. **Use the contact form** at <https://bumtrips.com/#contact> for
-   everything else. The form opens your mail client and emails the
-   maintainer directly.
-
-If the issue is urgent and you cannot reach us through the above,
-GitHub also lets you report repository-level security issues via
-<https://github.com/bumtrips/beatniks-bumtrips-bullshit/security/advisories/new>.
+2. **Submit a private GitHub Security Advisory** at
+   <https://github.com/bumtrips/beatniks-bumtrips-bullshit/security/advisories/new>
+   for anything sensitive.
 
 ## Response
 

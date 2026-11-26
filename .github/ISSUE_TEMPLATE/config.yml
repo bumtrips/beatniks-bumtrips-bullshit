@@ -3,6 +3,6 @@ contact_links:
   - name: Security disclosure
     url: https://github.com/bumtrips/beatniks-bumtrips-bullshit/security/advisories/new
     about: Please report security issues privately through GitHub Security Advisories, not as a public issue.
-  - name: General contact (the show)
-    url: https://bumtrips.com/#contact
-    about: To reach the show directly — for press, bookings, fan mail, or anything that isn't a site bug.
+  - name: Visit bumtrips.com
+    url: https://bumtrips.com/
+    about: Main site for the Beatniks, Bumtrips, Bullshit podcast.

@@ -38,7 +38,10 @@ body {
 
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
-a:focus-visible {
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+audio:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 4px;
@@ -51,7 +54,8 @@ a:focus-visible {
 .hero-meta a,
 .site-footer .credit a {
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-decoration-color: currentColor;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 3px;
 }
 .rss-note a:hover,

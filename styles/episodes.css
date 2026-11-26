@@ -111,16 +111,16 @@
 .ep-more a { color: var(--fg); }
 .ep-more a:hover { color: var(--accent); }
 
-/* ---------- Per-episode platform icons ---------- */
+/* ---------- Per-episode platform pills ---------- */
 .ep-platforms {
   list-style: none;
   padding: 0;
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 10px;
   font-family: var(--mono);
-  font-size: 1.05rem;
+  font-size: 0.8rem;
   line-height: 1;
 }
 .ep-platforms li { display: inline-flex; }
@@ -128,27 +128,93 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  color: var(--fg-mute);
+  gap: 7px;
+  color: var(--fg);
   text-decoration: none;
-  padding: 12px 12px;
+  padding: 10px 14px;
   min-width: 44px;
   min-height: 44px;
-  border-radius: 4px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border-radius: 6px;
   border: 1px solid var(--line);
   transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+.ep-plat-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
 }
 .ep-platforms a:hover,
 .ep-platforms a:focus-visible {
   color: var(--accent);
   border-color: var(--accent);
-  background: var(--bg-elev);
+  background: var(--bg);
   text-decoration: none;
 }
 .ep-platforms a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* ---------- Searchable 227-episode archive drawer ---------- */
+.archive-controls { margin-top: 1.5rem; }
+.archive-panel {
+  margin-top: 1.25rem;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+}
+.archive-panel[hidden] { display: none; }
+.archive-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+.archive-search::placeholder { color: var(--fg-mute); }
+.archive-status {
+  margin: 0.75rem 0 1rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--fg-mute);
+}
+.archive-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.archive-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.archive-item-main { min-width: 200px; flex: 1 1 280px; }
+.archive-item-title { margin: 0 0 4px; font-size: 1rem; font-weight: 700; }
+.archive-item-meta {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--fg-mute);
+}
+.archive-item .ep-platforms { margin-top: 0; }
+.archive-more { margin-top: 1rem; }
 
 /* Screen-reader-only text (icon labels) */
 .sr-only {
@@ -164,6 +230,7 @@
 }
 
 @media (max-width: 480px) {
-  .ep-platforms { gap: 8px; font-size: 0.95rem; }
+  .ep-platforms { gap: 8px; font-size: 0.76rem; }
+  .archive-panel { padding: 14px; }
 }
 

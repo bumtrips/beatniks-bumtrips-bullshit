@@ -1,13 +1,5 @@
 /* ---------- Acid flashback #1: slow hue rotation on hero ---------- */
-.hero {
-  animation: hero-acid 60s ease-in-out infinite;
-}
-@keyframes hero-acid {
-  0%, 100% { filter: hue-rotate(0deg); }
-  25%      { filter: hue-rotate(6deg) saturate(1.04); }
-  50%      { filter: hue-rotate(-4deg) saturate(1.08); }
-  75%      { filter: hue-rotate(8deg) saturate(1.02); }
-}
+/* Removed continuous full-section filter animation to avoid ongoing GPU repaints. */
 
 /* ---------- Acid flashback #2: rare full-page colour invert ---------- */
 .acid-invert {
@@ -99,10 +91,6 @@ body.glitch-on {
 /* ---------- Acid-trip transition (fires during rotation) ---------- */
 html.tripping {
   animation: trip 720ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-html.tripping * {
-  /* The trip blurs EVERYTHING via the html filter; children inherit. */
-  animation-duration: 720ms;
 }
 @keyframes trip {
   0% {

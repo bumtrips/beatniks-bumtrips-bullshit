@@ -37,9 +37,10 @@ jobs:
       - name: Set up Rust (stable, no toolchain pinning — episodes-fetcher is stdlib-only)
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Build the Rust backend
+      - name: Test and build the Rust backend
         run: |
           set -euo pipefail
+          cargo test --manifest-path scripts/episodes-fetcher/Cargo.toml
           cargo build --release --manifest-path scripts/episodes-fetcher/Cargo.toml
 
       - name: Run refresh script
@@ -47,7 +48,7 @@ jobs:
           set -euo pipefail
           python3 scripts/refresh_episodes.py index.src.html
 
-      - name: Regenerate index.html + styles.min.css
+      - name: Regenerate index.html + styles.min.css + js/app.min.js
         run: |
           set -euo pipefail
           python3 scripts/minify.py
@@ -55,7 +56,7 @@ jobs:
       - name: Commit if changed
         run: |
           set -euo pipefail
-          git add index.src.html index.html styles.min.css data/apple_episode_ids.json data/parsed_episodes.json
+          git add index.src.html index.html styles.min.css js/app.min.js data/apple_episode_ids.json data/parsed_episodes.json
           if git diff --cached --quiet; then
             echo "No changes to commit — feed matches what is already on the page."
           else

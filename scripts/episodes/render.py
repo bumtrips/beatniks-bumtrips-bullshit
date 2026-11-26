@@ -59,10 +59,16 @@ def render_episodes_block(eps: list[dict], total: int, apple_map: dict[str, dict
     for i, ep in enumerate(eps, start=1):
         apple = apple_map.get(ep.get("guid") or "")
         spotify_url = ep["link"]
-        anchor_url = anchor_url_from_spotify(spotify_url)
+        title_esc = html.escape(ep["title"])
 
-        # Build the platforms <ul>. Apple is conditional on having the ID.
+        # Build the platforms <ul> with visible pill labels (Anchor redirects to Spotify).
         platforms = []
+        if spotify_url:
+            platforms.append(
+                f'        <li><a href="{html.escape(spotify_url)}" '
+                f'aria-label="Listen to &ldquo;{title_esc}&rdquo; on Spotify" rel="noopener">'
+                f'<span class="ep-plat-dot" aria-hidden="true"></span>Spotify</a></li>'
+            )
         if apple and apple.get("apple_id") and apple.get("slug"):
             apple_url = (
                 f"https://podcasts.apple.com/us/podcast/"
@@ -71,23 +77,8 @@ def render_episodes_block(eps: list[dict], total: int, apple_map: dict[str, dict
             )
             platforms.append(
                 f'        <li><a href="{html.escape(apple_url)}" '
-                f'aria-label="Listen on Apple Podcasts" rel="noopener">'
-                f'<span aria-hidden="true">&#9635;</span>'
-                f'<span class="sr-only">Apple Podcasts</span></a></li>'
-            )
-        if spotify_url:
-            platforms.append(
-                f'        <li><a href="{html.escape(spotify_url)}" '
-                f'aria-label="Listen on Spotify" rel="noopener">'
-                f'<span aria-hidden="true">&#9673;</span>'
-                f'<span class="sr-only">Spotify</span></a></li>'
-            )
-        if anchor_url:
-            platforms.append(
-                f'        <li><a href="{html.escape(anchor_url)}" '
-                f'aria-label="Listen on Anchor" rel="noopener">'
-                f'<span aria-hidden="true">&#9680;</span>'
-                f'<span class="sr-only">Anchor</span></a></li>'
+                f'aria-label="Listen to &ldquo;{title_esc}&rdquo; on Apple Podcasts" rel="noopener">'
+                f'<span class="ep-plat-dot" aria-hidden="true"></span>Apple Podcasts</a></li>'
             )
         platforms_html = (
             f'\n              <ul class="ep-platforms" aria-label="Listen on">'
@@ -99,7 +90,7 @@ def render_episodes_block(eps: list[dict], total: int, apple_map: dict[str, dict
             f'          <li class="episode">\n'
             f'            <span class="ep-no">№&nbsp;{total - i + 1:03d}</span>\n'
             f'            <div class="ep-body">\n'
-            f'              <h3 class="ep-title">{html.escape(ep["title"])}</h3>\n'
+            f'              <h3 class="ep-title">{title_esc}</h3>\n'
             f'              <p class="ep-meta">{html.escape(fmt_date(ep["pub"]))} · {html.escape(fmt_duration(ep["duration"]))}</p>\n'
             f'{platforms_html}\n'
             f'            </div>\n'
@@ -107,7 +98,7 @@ def render_episodes_block(eps: list[dict], total: int, apple_map: dict[str, dict
         )
     items = "\n".join(rows)
     block = (
-        f'        <ol class="episode-list" role="list">\n'
+        f'        <ol class="episode-list" role="list" data-ep-count="{total}">\n'
         f'{items}\n'
         f'        </ol>\n\n'
         f'        <p class="ep-more">\n'
@@ -118,7 +109,9 @@ def render_episodes_block(eps: list[dict], total: int, apple_map: dict[str, dict
 
 
 def render_marquee_items(eps: list[dict]) -> str:
-    # Doubled so the CSS marquee loops seamlessly.
-    titles = [html.escape(ep["title"]) for ep in eps]
-    doubled = titles + titles
-    return " · ".join(doubled)
+    # Two sibling spans for a seamless loop; duplicate is hidden from screen readers.
+    joined = " · ".join(html.escape(ep["title"]) for ep in eps)
+    return (
+        f'<span class="marquee-text">{joined}</span>'
+        f'<span class="marquee-text" aria-hidden="true">{joined}</span>'
+    )
