@@ -25,7 +25,7 @@ The page includes six visual themes:
 | **temple** | incense, lapis, gold, Cinzel capitals |
 | **brutalist** | bare concrete, system fonts, no nonsense |
 
-Use `↻` in the header to cycle themes manually (persisted in `localStorage`) or `AUTO`/`LOCK` to toggle automatic theme rotation and visual flashes. `prefers-reduced-motion` is honored across animations, theme rotation, quotes, and header proof rotation.
+Use `↻` in the header to cycle themes manually (persisted in `localStorage`) or `AUTO`/`LOCK` to toggle automatic timed (30–60 s) + scroll-triggered theme cycling and visual flashes. `prefers-reduced-motion` is honored across animations, theme rotation, quotes, and header proof rotation.
 
 ---
 

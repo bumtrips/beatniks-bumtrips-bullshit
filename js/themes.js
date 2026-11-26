@@ -1,11 +1,13 @@
-// Theme cycling + persistence + Auto/Lock control.
-// Scroll-triggered theme flips are intentionally disabled so reading and
-// audio scrubbing never get interrupted by sudden light/dark inversions.
+// Theme cycling — auto-rotate timer (30–60s), scroll-triggered swaps
+// (300px cumulative with 15s cooldown), manual ↻ cycle, persistence, and
+// Auto/Lock control. Both auto triggers are paused when locked or reduced-motion.
 (function themes() {
   var THEMES = ['cyber', 'zine', 'radio', 'desert', 'temple', 'brutalist'];
   var TRIP_MS = 720;
   var AUTO_MIN_MS = 30000;
   var AUTO_RAND_MS = 30000;
+  var SCROLL_THRESHOLD_PX = 300;
+  var SCROLL_COOLDOWN_MS = 15000;
   var KEY_THEME = 'bbb.theme';
   var KEY_AUTO = 'bbb.auto';
 
@@ -138,6 +140,28 @@
         clearAuto();
       }
     });
+  }
+
+  if (!reduce) {
+    var lastY = window.scrollY || 0;
+    var accum = 0;
+    var lastScrollSwap = 0;
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY;
+      if (!autoEnabled) {
+        lastY = y;
+        accum = 0;
+        return;
+      }
+      accum += Math.abs(y - lastY);
+      lastY = y;
+      var now = Date.now();
+      if (accum >= SCROLL_THRESHOLD_PX && (now - lastScrollSwap) >= SCROLL_COOLDOWN_MS) {
+        accum = 0;
+        lastScrollSwap = now;
+        apply(pickRandomNext(), true);
+      }
+    }, { passive: true });
   }
 
   document.addEventListener('visibilitychange', function () {
