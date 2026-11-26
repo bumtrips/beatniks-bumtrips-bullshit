@@ -109,6 +109,7 @@ html[data-theme="cyber"] { /* default :root above applies */ }
   .ep-play-btn,
   .ep-copy-btn,
   .ep-pager-link,
+  .trail-card,
   .mini-player,
   .mini-player-close,
   .episode {

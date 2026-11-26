@@ -23,6 +23,7 @@ from episodes import (
     MARQUEE_OPEN,
     N_EPISODES,
 )
+from episodes.index_page import write_episodes_index
 from episodes.pages import generate_all, write_sitemap
 from episodes.regions import (
     _norm,
@@ -31,6 +32,7 @@ from episodes.regions import (
     replace_inline,
     replace_region,
 )
+from episodes.related import compute_related
 from episodes.render import render_episodes_block, render_marquee_items
 from episodes.slugs import assign_slugs
 
@@ -117,9 +119,11 @@ def main() -> int:
     else:
         print(f"index unchanged ({total} episodes)")
 
-    written, unchanged, pruned = generate_all(REPO_ROOT, eps, desc_map, cached)
+    related_map = compute_related(eps, desc_map, k=3)
+    written, unchanged, pruned = generate_all(REPO_ROOT, eps, desc_map, cached, related_map)
+    hub_changed = write_episodes_index(REPO_ROOT, eps, cached)
     sm_changed = write_sitemap(REPO_ROOT, eps)
-    print(f"pages: {written} written, {unchanged} unchanged, {pruned} pruned; sitemap_changed={sm_changed}")
+    print(f"pages: {written} written, {unchanged} unchanged, {pruned} pruned; hub={hub_changed}; sitemap={sm_changed}")
     return 0
 
 

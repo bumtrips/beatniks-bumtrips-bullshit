@@ -40,11 +40,7 @@ def _json_ld(ep: dict, ep_num: int, slug: str, desc_plain: str, date_str: str, i
         "description": desc_plain,
         "url": f"{SITE_URL}/episodes/{slug}/",
         "image": img_url,
-        "partOfSeries": {
-            "@type": "PodcastSeries",
-            "name": "Beatniks, Bumtrips, Bullshit",
-            "url": f"{SITE_URL}/",
-        },
+        "partOfSeries": {"@type": "PodcastSeries", "name": "Beatniks, Bumtrips, Bullshit", "url": f"{SITE_URL}/"},
     }
     dur_iso = iso_duration(ep.get("duration") or "")
     if dur_iso:
@@ -67,6 +63,7 @@ def render_episode_page(
     apple_entry: dict | None,
     prev_ep: tuple[str, str, int] | None,
     next_ep: tuple[str, str, int] | None,
+    related: list[tuple[str, str, int]] | None = None,
 ) -> str:
     title = ep.get("title") or "(untitled)"
     t_esc = html.escape(title)
@@ -87,32 +84,30 @@ def render_episode_page(
             f'<span class="ep-plat-dot" aria-hidden="true"></span>Spotify</a></li>'
         )
     if apple_entry and apple_entry.get("apple_id") and apple_entry.get("slug"):
-        a_url = (
-            f'https://podcasts.apple.com/us/podcast/{apple_entry["slug"]}/id1663479533'
-            f'?i={apple_entry["apple_id"]}&uo=4'
-        )
+        a_url = f'https://podcasts.apple.com/us/podcast/{apple_entry["slug"]}/id1663479533?i={apple_entry["apple_id"]}&uo=4'
         pills.append(
             f'<li><a href="{html.escape(a_url, quote=True)}" rel="noopener">'
             f'<span class="ep-plat-dot" aria-hidden="true"></span>Apple Podcasts</a></li>'
         )
-    pills.append(
-        f'<li><a href="{RSS_FEED}" rel="noopener">'
-        f'<span class="ep-plat-dot" aria-hidden="true"></span>RSS</a></li>'
-    )
+    pills.append(f'<li><a href="{RSS_FEED}" rel="noopener"><span class="ep-plat-dot" aria-hidden="true"></span>RSS</a></li>')
 
     cover_html = ""
     if ep.get("image"):
-        cover_html = (
-            f'<img class="ep-cover" src="{img_esc}" alt="Cover art for {t_esc}" '
-            f'loading="lazy" decoding="async" width="240" height="240" />'
-        )
+        cover_html = f'<img class="ep-cover" src="{img_esc}" alt="Cover art for {t_esc}" loading="lazy" decoding="async" width="240" height="240" />'
 
     audio_html = ""
     if ep.get("audio"):
-        audio_html = (
-            f'<audio class="ep-audio" controls preload="metadata" data-ep-audio '
-            f'aria-label="Play {t_esc}" src="{html.escape(ep["audio"], quote=True)}"></audio>'
+        audio_html = f'<audio class="ep-audio" controls preload="metadata" data-ep-audio aria-label="Play {t_esc}" src="{html.escape(ep["audio"], quote=True)}"></audio>'
+
+    related_html = ""
+    if related:
+        rel_cards = "".join(
+            f'<a class="ep-pager-link" href="../{r_slug}/">'
+            f'<span class="ep-pager-dir">№&nbsp;{r_num:03d}</span>'
+            f'<span class="ep-pager-title">{html.escape(r_title)}</span></a>'
+            for r_slug, r_title, r_num in related
         )
+        related_html = f'<section class="ep-related" aria-labelledby="related-title"><h2 id="related-title" class="eyebrow">Related transmissions</h2><div class="ep-related-grid">{rel_cards}</div></section>'
 
     pager_items = []
     if prev_ep:
@@ -136,18 +131,25 @@ def render_episode_page(
 <div class="scanlines" aria-hidden="true"></div><div class="transmission-glitch" aria-hidden="true"></div><div class="acid-invert" aria-hidden="true"></div>
 <header class="site-header" role="banner"><div class="wrap header-wrap"><a class="brand" href="../../" aria-label="Beatniks, Bumtrips, Bullshit — home"><span class="brand-mark" aria-hidden="true">BBB</span><span class="brand-name">Beatniks · Bumtrips · Bullshit</span></a><span class="dial"><span class="rec-dot" aria-hidden="true"></span><span class="dial-proof" id="dial-proof">SPOTIFY ★5.0 · 9 RATINGS</span></span><div class="header-controls"><button type="button" id="theme-auto" class="theme-auto-btn" aria-pressed="true" aria-label="Auto theme rotation and flashes: on — click to lock">AUTO</button><button type="button" id="theme-cycle" class="theme-cycle-btn" aria-label="Theme: cyber — cycle to next theme" title="Theme: cyber — cycle to next theme">↻</button></div></div></header>
 <main id="main" class="ep-page"><div class="wrap narrow">
-<nav class="ep-breadcrumb" aria-label="Breadcrumb"><a href="../../#episodes">← All {total} episodes</a></nav>
+<nav class="ep-breadcrumb" aria-label="Breadcrumb"><a href="../">← All {total} episodes</a> · <a href="../../">Home</a></nav>
 <header class="ep-hero-grid"><div class="ep-hero-head"><p class="eyebrow">Transmission №&nbsp;{ep_num:03d} · {html.escape(date_str)} · {html.escape(dur_str)}</p><h1 class="display sm">{t_esc}</h1></div>{cover_html}</header>
 <section class="ep-player-card" aria-label="Listen and share">{audio_html}<div class="ep-actions"><button type="button" class="btn btn-ghost ep-copy-btn" data-copy-link>Copy link</button><button type="button" class="btn btn-ghost ep-copy-btn" data-copy-time disabled>Copy at time</button><span class="ep-copy-status" role="status" aria-live="polite"></span></div><ul class="ep-platforms" aria-label="Listen on">{"".join(pills)}</ul></section>
 <section class="ep-notes" aria-labelledby="notes-title"><h2 id="notes-title" class="eyebrow">Show notes</h2><div class="prose">{notes_html}</div></section>
+{related_html}
 {pager_html}
 </div></main>
-<footer class="site-footer" role="contentinfo"><div class="wrap footer-wrap"><p class="credit"><a href="../../">Beatniks, Bumtrips, Bullshit</a> · <a href="https://github.com/bumtrips/beatniks-bumtrips-bullshit">source</a></p></div></footer>
+<footer class="site-footer" role="contentinfo"><div class="wrap footer-wrap"><p class="credit"><a href="../../">Beatniks, Bumtrips, Bullshit</a> · <a href="../">All episodes</a> · <a href="https://github.com/bumtrips/beatniks-bumtrips-bullshit">source</a></p></div></footer>
 <script defer src="../../js/app.min.js"></script></body></html>
 """
 
 
-def generate_all(repo_root: Path, eps: list[dict], desc_map: dict[str, str], apple_map: dict[str, dict]) -> tuple[int, int, int]:
+def generate_all(
+    repo_root: Path,
+    eps: list[dict],
+    desc_map: dict[str, str],
+    apple_map: dict[str, dict],
+    related_map: dict[str, list[tuple[str, str, int]]] | None = None,
+) -> tuple[int, int, int]:
     ep_root = repo_root / "episodes"
     ep_root.mkdir(exist_ok=True)
     total = len(eps)
@@ -160,9 +162,11 @@ def generate_all(repo_root: Path, eps: list[dict], desc_map: dict[str, str], app
         keep_dirs.add(slug)
         prev_ep = (eps[idx + 1]["slug"], eps[idx + 1].get("title") or "", total - (idx + 1)) if idx + 1 < total else None
         next_ep = (eps[idx - 1]["slug"], eps[idx - 1].get("title") or "", total - (idx - 1)) if idx > 0 else None
-        raw_desc = desc_map.get(ep.get("guid") or "") or ep.get("excerpt") or ""
-        apple_entry = apple_map.get(ep.get("guid") or "")
-        page_html = render_episode_page(ep, ep_num, total, slug, raw_desc, apple_entry, prev_ep, next_ep)
+        guid = ep.get("guid") or ""
+        raw_desc = desc_map.get(guid) or ep.get("excerpt") or ""
+        apple_entry = apple_map.get(guid)
+        related = (related_map or {}).get(guid or slug)
+        page_html = render_episode_page(ep, ep_num, total, slug, raw_desc, apple_entry, prev_ep, next_ep, related)
 
         out_dir = ep_root / slug
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -183,7 +187,10 @@ def generate_all(repo_root: Path, eps: list[dict], desc_map: dict[str, str], app
 def write_sitemap(repo_root: Path, eps: list[dict]) -> bool:
     latest_date = fmt_date(eps[0].get("pub") or "") if eps else ""
     home_mod = f"\n    <lastmod>{latest_date}</lastmod>" if re.match(r"^\d{4}-\d{2}-\d{2}$", latest_date) else ""
-    urls = [f"  <url>\n    <loc>{SITE_URL}/</loc>{home_mod}\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>"]
+    urls = [
+        f"  <url>\n    <loc>{SITE_URL}/</loc>{home_mod}\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>",
+        f"  <url>\n    <loc>{SITE_URL}/episodes/</loc>{home_mod}\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>",
+    ]
     for ep in eps:
         d = fmt_date(ep.get("pub") or "")
         lastmod = f"\n    <lastmod>{d}</lastmod>" if re.match(r"^\d{4}-\d{2}-\d{2}$", d) else ""

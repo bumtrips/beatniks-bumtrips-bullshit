@@ -202,3 +202,28 @@
   searchEl.addEventListener('input', applyFilter);
   moreBtn.addEventListener('click', function () { renderSlice(false); });
 })();
+
+// Static list filter for /episodes/index.html
+(function staticEpisodesFilter() {
+  var input = document.querySelector('[data-static-filter]');
+  if (!input) return;
+  var list = document.querySelector(input.getAttribute('data-static-filter'));
+  if (!list) return;
+  var statusEl = document.getElementById('episodes-filter-status');
+  var items = Array.prototype.slice.call(list.children);
+  input.addEventListener('input', function () {
+    var q = input.value.trim().toLowerCase();
+    var shown = 0;
+    for (var i = 0; i < items.length; i++) {
+      var hay = items[i].getAttribute('data-ep-search') || '';
+      var match = !q || hay.indexOf(q) !== -1;
+      items[i].hidden = !match;
+      if (match) shown++;
+    }
+    if (statusEl) {
+      statusEl.textContent = q
+        ? ('Showing ' + shown + ' matching of ' + items.length + ' episodes.')
+        : ('Showing all ' + items.length + ' episodes.');
+    }
+  });
+})();

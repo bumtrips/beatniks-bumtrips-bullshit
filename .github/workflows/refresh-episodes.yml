@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           python3 scripts/minify.py
 
-      - name: Commit if changed
+      - name: Commit and notify IndexNow if changed
         run: |
           set -euo pipefail
           git add index.src.html index.html styles.min.css js/app.min.js \
@@ -67,4 +67,5 @@ jobs:
             git commit -m "episodes: daily refresh from anchor.fm RSS"
             git push
             echo "Pushed episode refresh."
+            python3 scripts/ping_indexnow.py --changed
           fi

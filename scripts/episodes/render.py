@@ -90,7 +90,7 @@ def render_episodes_block(eps: list[dict], total: int, apple_map: dict[str, dict
         f'{items}\n'
         f'        </ol>\n\n'
         f'        <p class="ep-more">\n'
-        f'          {total} episodes and counting. <a href="https://anchor.fm/s/4431c4ac/podcast/rss">Subscribe via RSS</a> for the full archive, or browse the <a href="https://open.spotify.com/show/43GiaQy9E5rkp6LfzXrvAM">Spotify archive</a>.\n'
+        f'          {total} episodes and counting. <a href="episodes/">Browse the full {total}-episode index</a>, <a href="https://anchor.fm/s/4431c4ac/podcast/rss">subscribe via RSS</a>, or open the <a href="https://open.spotify.com/show/43GiaQy9E5rkp6LfzXrvAM">Spotify archive</a>.\n'
         f'        </p>'
     )
 

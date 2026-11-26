@@ -168,3 +168,38 @@ body.has-mini-player { padding-bottom: 96px; }
   .mini-player-inner { grid-template-columns: 1fr auto; }
   .mini-player-audio { grid-column: 1 / -1; }
 }
+
+/* ---------- Related Transmissions, Trails & 404 ---------- */
+.ep-related { margin: 0 0 2rem; }
+.ep-related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+.trails { padding: 8vh 0; border-bottom: 1px solid var(--line); }
+.trail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+.trail-card {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg-elev);
+}
+.trail-title { margin: 0 0 6px; font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+.trail-desc { margin: 0 0 12px; font-size: 0.88rem; color: var(--fg-mute); }
+.trail-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.trail-list a {
+  display: inline-block;
+  padding: 4px 0;
+  font-size: 0.9rem;
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
+.trail-list a:hover { color: var(--accent); }
+.not-found { padding: 12vh 0 14vh; text-align: center; }
+.not-found .lede { margin: 0 auto 2rem; max-width: 32rem; }
