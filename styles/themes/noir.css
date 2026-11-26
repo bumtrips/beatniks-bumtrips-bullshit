@@ -1,0 +1,35 @@
+/* ---------- Theme 9: NOIR (Beatnik jazz cellar / 16mm silver-gelatin) ---------- */
+html[data-theme="noir"] {
+  --bg: #0a0a0c;
+  --bg-elev: #151519;
+  --fg: #eceae4;
+  --fg-mute: #a3a098;
+  --accent: #ff5c6c;
+  --accent-2: #d8c39e;
+  --accent-3: #e8e2d5;
+  --line: rgba(236, 234, 228, 0.16);
+  --serif: "Playfair Display", Georgia, serif;
+  --body: "Libre Baskerville", Georgia, "Times New Roman", serif;
+  --mono: "Space Mono", ui-monospace, monospace;
+}
+html[data-theme="noir"] body {
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(255, 92, 108, 0.06), transparent 65%);
+}
+html[data-theme="noir"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9996;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+}
+html[data-theme="noir"] .display { font-style: italic; text-transform: none; letter-spacing: -0.01em; }
+html[data-theme="noir"] .btn { border-radius: 3px; }
+html[data-theme="noir"] .btn-primary { background: var(--accent); color: var(--bg); }
+html[data-theme="noir"] .btn-primary:hover { background: #ff808d; color: var(--bg); filter: none; }
+html[data-theme="noir"] .btn-ghost { background: transparent; border-color: rgba(236, 234, 228, 0.32); color: var(--fg); }
+html[data-theme="noir"] .hero {
+  background:
+    radial-gradient(850px 420px at 85% -10%, rgba(255, 92, 108, 0.12), transparent 60%),
+    radial-gradient(650px 350px at 10% 110%, rgba(216, 195, 158, 0.08), transparent 60%);
+}

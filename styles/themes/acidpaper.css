@@ -1,0 +1,44 @@
+/* ---------- Theme 10: ACIDPAPER (1960s Fillmore poster / blotter print) ---------- */
+html[data-theme="acidpaper"] {
+  --bg: #eef5e8;
+  --bg-elev: #e0ecd6;
+  --fg: #1b1033;
+  --fg-mute: #42345e;
+  --accent: #5b1fa6;
+  --accent-2: #006644;
+  --accent-3: #8c1d6b;
+  --line: rgba(27, 16, 51, 0.22);
+  --serif: "Syne", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "Space Mono", ui-monospace, monospace;
+}
+html[data-theme="acidpaper"] body {
+  background-image:
+    radial-gradient(circle at 80% 15%, rgba(91, 31, 166, 0.08), transparent 45%),
+    radial-gradient(circle at 15% 85%, rgba(0, 102, 68, 0.08), transparent 45%);
+}
+html[data-theme="acidpaper"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9996;
+  background-image: radial-gradient(rgba(91, 31, 166, 0.08) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+html[data-theme="acidpaper"] .scanlines,
+html[data-theme="acidpaper"] .transmission-glitch,
+html[data-theme="acidpaper"] .acid-invert { display: none; }
+html[data-theme="acidpaper"] .btn {
+  border-radius: 6px;
+  border: 2px solid var(--fg);
+  box-shadow: 3px 3px 0 var(--fg);
+}
+html[data-theme="acidpaper"] .btn-primary { background: var(--accent); color: var(--bg); border-color: var(--fg); }
+html[data-theme="acidpaper"] .btn-primary:hover { background: #3d1273; color: var(--bg); filter: none; }
+html[data-theme="acidpaper"] .btn-ghost { background: transparent; border-color: var(--fg); color: var(--fg); }
+html[data-theme="acidpaper"] .hero {
+  background:
+    radial-gradient(900px 450px at 90% -10%, rgba(91, 31, 166, 0.14), transparent 60%),
+    radial-gradient(700px 400px at -10% 110%, rgba(0, 102, 68, 0.14), transparent 60%);
+}

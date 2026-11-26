@@ -5,13 +5,17 @@
 /* ---------- "Receiving" corner ticker adapts per theme ---------- */
 html[data-theme="zine"] .receiving,
 html[data-theme="desert"] .receiving,
-html[data-theme="brutalist"] .receiving {
+html[data-theme="brutalist"] .receiving,
+html[data-theme="cassette"] .receiving,
+html[data-theme="acidpaper"] .receiving {
   background: var(--bg);
   color: var(--accent);
   border-color: var(--accent);
 }
 html[data-theme="radio"] .receiving,
-html[data-theme="temple"] .receiving {
+html[data-theme="temple"] .receiving,
+html[data-theme="berlin"] .receiving,
+html[data-theme="noir"] .receiving {
   background: var(--bg-elev);
 }
 
@@ -59,6 +63,22 @@ html[data-theme="cyber"] { /* default :root above applies */ }
   html[data-theme="brutalist"] {
     --fg-mute: #2a2a2a;
     --accent-2: #9e0054;
+  }
+  html[data-theme="berlin"] {
+    --fg-mute: #bfd1dc;
+    --accent: #7af0ff;
+  }
+  html[data-theme="cassette"] {
+    --fg-mute: #272926;
+    --accent: #00356b;
+  }
+  html[data-theme="noir"] {
+    --fg-mute: #d0ccc2;
+    --accent: #ff808d;
+  }
+  html[data-theme="acidpaper"] {
+    --fg-mute: #24193c;
+    --accent: #3d1273;
   }
 }
 

@@ -1,0 +1,44 @@
+/* ---------- Theme 8: CASSETTE (Santa Cruz 1970s TDK J-card) ---------- */
+html[data-theme="cassette"] {
+  --bg: #f6efe0;
+  --bg-elev: #ebe0c8;
+  --fg: #1d2228;
+  --fg-mute: #4a4c48;
+  --accent: #004e98;
+  --accent-2: #b83a14;
+  --accent-3: #1b5e4a;
+  --line: rgba(29, 34, 40, 0.22);
+  --serif: "Fraunces", Georgia, serif;
+  --body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --mono: "Space Mono", ui-monospace, monospace;
+}
+html[data-theme="cassette"] body {
+  background-image:
+    radial-gradient(circle at 85% 15%, rgba(0, 78, 152, 0.06), transparent 45%),
+    radial-gradient(circle at 15% 85%, rgba(184, 58, 20, 0.06), transparent 45%);
+}
+html[data-theme="cassette"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9996;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 27px,
+    rgba(0, 78, 152, 0.06) 27px 28px
+  );
+}
+html[data-theme="cassette"] .scanlines,
+html[data-theme="cassette"] .transmission-glitch,
+html[data-theme="cassette"] .acid-invert { display: none; }
+html[data-theme="cassette"] .btn { border-radius: 4px; border-width: 2px; }
+html[data-theme="cassette"] .btn-primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+html[data-theme="cassette"] .btn-primary:hover { background: #003870; color: var(--bg); border-color: #003870; filter: none; }
+html[data-theme="cassette"] .btn-ghost { background: transparent; border-color: var(--fg); color: var(--fg); }
+html[data-theme="cassette"] .display { text-transform: none; letter-spacing: -0.02em; }
+html[data-theme="cassette"] .hero {
+  background:
+    radial-gradient(850px 420px at 90% -10%, rgba(0, 78, 152, 0.12), transparent 60%),
+    radial-gradient(700px 380px at -10% 110%, rgba(184, 58, 20, 0.12), transparent 60%);
+}
