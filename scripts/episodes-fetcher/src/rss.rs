@@ -1,13 +1,7 @@
 // rss.rs — minimal RSS/XML parser for Anchor.fm feeds.
 //
-// We don't need a full XML parser — we need `<item>` blocks and five
-// fields from inside them (title, link, pubDate, duration, guid).
-// Strategy: split the document on `<item>`, then for each block locate
-// the first matching tag (handling itunes:duration via a fallback to
-// local-name scan) and read its text content until the matching close
-// tag or self-close. Tolerates attribute-bearing open tags, CDATA, and
-// XML comments inside items — the upstream feed is well-formed enough
-// that none of those matter in practice.
+// Extracts per-<item> fields: title, link, pubDate, duration, guid,
+// description, enclosure (url + type), and itunes:image (href).
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Episode {
@@ -16,6 +10,10 @@ pub struct Episode {
     pub pub_date: String,
     pub duration: String,
     pub guid: String,
+    pub description: String,
+    pub audio_url: String,
+    pub audio_type: String,
+    pub image_url: String,
 }
 
 pub fn parse(xml: &str) -> Vec<Episode> {
@@ -37,12 +35,22 @@ pub fn parse(xml: &str) -> Vec<Episode> {
         let pub_date = grab(block, "pubDate").unwrap_or_default();
         let duration = grab_ns(block, "itunes:duration", "duration").unwrap_or_default();
         let guid = grab(block, "guid").unwrap_or_default();
+        let description = grab(block, "description").unwrap_or_default();
+        let audio_url = grab_attr(block, "enclosure", "url").unwrap_or_default();
+        let audio_type = grab_attr(block, "enclosure", "type")
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| "audio/mpeg".into());
+        let image_url = grab_attr(block, "itunes:image", "href").unwrap_or_default();
         out.push(Episode {
             title,
             link,
             pub_date,
             duration,
             guid,
+            description,
+            audio_url,
+            audio_type,
+            image_url,
         });
         start = item_end;
     }
@@ -72,7 +80,10 @@ fn grab(block: &str, tag: &str) -> Option<String> {
         let open_pos = search_from + rel;
         let after_name = open_pos + prefix.len();
         let next_byte = block.as_bytes().get(after_name).copied();
-        if matches!(next_byte, Some(b'>') | Some(b' ') | Some(b'\t') | Some(b'\n') | Some(b'\r')) {
+        if matches!(
+            next_byte,
+            Some(b'>') | Some(b' ') | Some(b'\t') | Some(b'\n') | Some(b'\r')
+        ) {
             let gt_rel = block[after_name..].find('>')?;
             let tag_end = after_name + gt_rel;
             if block.as_bytes().get(tag_end.saturating_sub(1)) == Some(&b'/') {
@@ -88,6 +99,55 @@ fn grab(block: &str, tag: &str) -> Option<String> {
     None
 }
 
+fn grab_attr(block: &str, tag: &str, attr: &str) -> Option<String> {
+    let prefix = format!("<{tag}");
+    let mut search_from = 0;
+    while let Some(rel) = block[search_from..].find(&prefix) {
+        let open_pos = search_from + rel;
+        let after_name = open_pos + prefix.len();
+        let next_byte = block.as_bytes().get(after_name).copied();
+        if matches!(next_byte, Some(b' ') | Some(b'\t') | Some(b'\n') | Some(b'\r')) {
+            let gt_rel = block[after_name..].find('>')?;
+            let attrs = &block[after_name..after_name + gt_rel];
+            return extract_attr_value(attrs, attr);
+        }
+        search_from = after_name;
+    }
+    None
+}
+
+fn extract_attr_value(attrs: &str, attr: &str) -> Option<String> {
+    let bytes = attrs.as_bytes();
+    let mut pos = 0;
+    while let Some(rel) = attrs[pos..].find(attr) {
+        let start = pos + rel;
+        let prev_ok = start == 0 || bytes[start - 1].is_ascii_whitespace();
+        let after = start + attr.len();
+        if prev_ok {
+            let mut cur = after;
+            while cur < bytes.len() && bytes[cur].is_ascii_whitespace() {
+                cur += 1;
+            }
+            if cur < bytes.len() && bytes[cur] == b'=' {
+                cur += 1;
+                while cur < bytes.len() && bytes[cur].is_ascii_whitespace() {
+                    cur += 1;
+                }
+                if cur < bytes.len() && (bytes[cur] == b'"' || bytes[cur] == b'\'') {
+                    let quote = bytes[cur];
+                    let val_start = cur + 1;
+                    if let Some(val_end_rel) = attrs[val_start..].find(quote as char) {
+                        let raw = attrs[val_start..val_start + val_end_rel].trim();
+                        return Some(raw.replace("&amp;", "&"));
+                    }
+                }
+            }
+        }
+        pos = after;
+    }
+    None
+}
+
 fn grab_ns(block: &str, primary: &str, fallback: &str) -> Option<String> {
     if let Some(v) = grab(block, primary) {
         return Some(v);
@@ -97,7 +157,6 @@ fn grab_ns(block: &str, primary: &str, fallback: &str) -> Option<String> {
             return Some(v);
         }
     }
-    // Last-ditch: scan for <*duration> by local-name.
     let needle = ":duration>";
     if let Some(p) = block.find(needle) {
         let after = p + needle.len();
@@ -129,20 +188,28 @@ mod tests {
     }
 
     #[test]
-    fn parses_attributed_guid_and_cdata_without_prefix_collision() {
+    fn parses_attributed_guid_enclosure_image_and_cdata() {
         let xml = r#"<rss><channel>
             <item>
               <guidfoo>wrong</guidfoo>
               <title><![CDATA[Hello World]]></title>
+              <description><![CDATA[<p>Line "one"</p>
+<p>Line two &amp; more</p>]]></description>
               <link>https://podcasters.spotify.com/pod/show/x/episodes/y</link>
               <pubDate>Thu, 01 Oct 2026 08:10:59 GMT</pubDate>
               <itunes:duration>00:39:10</itunes:duration>
               <guid isPermaLink="false">abc-123-guid</guid>
+              <enclosure data-url="nope" url="https://cdn.example.com/ep.m4a?a=1&amp;b=2" length="123" type="audio/x-m4a"/>
+              <itunes:image href="https://cdn.example.com/cover.jpg"/>
             </item>
         </channel></rss>"#;
         let eps = parse(xml);
         assert_eq!(eps.len(), 1);
         assert_eq!(eps[0].title, "Hello World");
         assert_eq!(eps[0].guid, "abc-123-guid");
+        assert_eq!(eps[0].audio_url, "https://cdn.example.com/ep.m4a?a=1&b=2");
+        assert_eq!(eps[0].audio_type, "audio/x-m4a");
+        assert_eq!(eps[0].image_url, "https://cdn.example.com/cover.jpg");
+        assert!(eps[0].description.contains("Line \"one\""));
     }
 }

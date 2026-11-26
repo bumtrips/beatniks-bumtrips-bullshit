@@ -56,7 +56,9 @@ jobs:
       - name: Commit if changed
         run: |
           set -euo pipefail
-          git add index.src.html index.html styles.min.css js/app.min.js data/apple_episode_ids.json data/parsed_episodes.json
+          git add index.src.html index.html styles.min.css js/app.min.js \
+            data/apple_episode_ids.json data/parsed_episodes.json data/episode_descriptions.json \
+            sitemap.xml episodes/
           if git diff --cached --quiet; then
             echo "No changes to commit — feed matches what is already on the page."
           else

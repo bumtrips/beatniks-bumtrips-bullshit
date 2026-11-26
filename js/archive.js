@@ -16,6 +16,10 @@
   var filtered = [];
   var shown = 0;
 
+  function slugify(title) {
+    return (title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'episode';
+  }
+
   function fmtDate(pub) {
     if (!pub) return '\u2014';
     var d = new Date(pub);
@@ -60,6 +64,21 @@
     return li;
   }
 
+  function makePlayBtn(ep) {
+    var li = document.createElement('li');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ep-play-btn';
+    btn.setAttribute('data-play-src', ep.audio);
+    btn.setAttribute('data-play-title', ep.title);
+    btn.setAttribute('data-play-num', ep.numStr);
+    btn.setAttribute('data-play-url', ep.url);
+    btn.setAttribute('aria-label', 'Play "' + ep.title + '" inline');
+    btn.textContent = '\u25B6 Play';
+    li.appendChild(btn);
+    return li;
+  }
+
   function renderSlice(reset) {
     if (reset) {
       listEl.textContent = '';
@@ -76,7 +95,10 @@
       main.className = 'archive-item-main';
       var h3 = document.createElement('h3');
       h3.className = 'archive-item-title';
-      h3.textContent = '\u2116\u00A0' + ep.numStr + ' \u00B7 ' + ep.title;
+      var link = document.createElement('a');
+      link.href = ep.url;
+      link.textContent = '\u2116\u00A0' + ep.numStr + ' \u00B7 ' + ep.title;
+      h3.appendChild(link);
       var meta = document.createElement('p');
       meta.className = 'archive-item-meta';
       meta.textContent = ep.date + ' \u00B7 ' + ep.dur;
@@ -87,6 +109,7 @@
       var ul = document.createElement('ul');
       ul.className = 'ep-platforms';
       ul.setAttribute('aria-label', 'Listen on');
+      if (ep.audio) ul.appendChild(makePlayBtn(ep));
       if (ep.link) ul.appendChild(makePill(ep.link, 'Spotify', ep.title));
       var ap = ep.guid ? appleMap[ep.guid] : null;
       if (ap && ap.apple_id && ap.slug) {
@@ -143,14 +166,18 @@
         var date = fmtDate(ep.pub);
         var dur = fmtDur(ep.duration);
         var title = ep.title || '(untitled)';
+        var slug = ep.slug || slugify(title);
+        var excerpt = ep.excerpt || '';
         return {
           title: title,
+          url: 'episodes/' + slug + '/',
+          audio: ep.audio || '',
           link: ep.link || '',
           guid: ep.guid || '',
           numStr: numStr,
           date: date,
           dur: dur,
-          haystack: (title + ' ' + date + ' ' + numStr + ' ' + num).toLowerCase()
+          haystack: (title + ' ' + excerpt + ' ' + date + ' ' + numStr + ' ' + num).toLowerCase()
         };
       });
       loaded = true;
