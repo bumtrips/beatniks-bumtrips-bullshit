@@ -83,7 +83,7 @@ def write_episodes_index(repo_root: Path, eps: list[dict], apple_map: dict[str, 
 {"".join(rows)}
 </ol></div></main>
 <div id="mini-player" class="mini-player" role="region" aria-label="Audio player" hidden><div class="mini-player-inner"><div class="mini-player-meta"><a id="mini-player-title" href="./">Episode</a></div><audio id="mini-player-audio" class="mini-player-audio" controls preload="none"></audio><button type="button" id="mini-player-close" class="mini-player-close" aria-label="Close audio player">✕</button></div></div>
-<footer class="site-footer" role="contentinfo"><div class="wrap footer-wrap"><p class="credit"><a href="../">Beatniks, Bumtrips, Bullshit</a> · <a href="{RSS_FEED}">RSS</a> · <a href="https://github.com/bumtrips/beatniks-bumtrips-bullshit">source</a></p></div></footer>
+<footer class="site-footer" role="contentinfo"><div class="wrap footer-wrap"><p class="credit"><a href="../">Beatniks, Bumtrips, Bullshit</a> · Built &amp; managed by <a href="https://studio2201.com" rel="noopener">studio2201</a> · <a href="{RSS_FEED}">RSS</a> · <a href="https://github.com/bumtrips/beatniks-bumtrips-bullshit">source</a></p></div></footer>
 <script defer src="../js/app.min.js"></script></body></html>
 """
     out = repo_root / "episodes" / "index.html"

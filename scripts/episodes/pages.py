@@ -138,7 +138,7 @@ def render_episode_page(
 {related_html}
 {pager_html}
 </div></main>
-<footer class="site-footer" role="contentinfo"><div class="wrap footer-wrap"><p class="credit"><a href="../../">Beatniks, Bumtrips, Bullshit</a> · <a href="../">All episodes</a> · <a href="https://github.com/bumtrips/beatniks-bumtrips-bullshit">source</a></p></div></footer>
+<footer class="site-footer" role="contentinfo"><div class="wrap footer-wrap"><p class="credit"><a href="../../">Beatniks, Bumtrips, Bullshit</a> · <a href="../">All episodes</a> · Built &amp; managed by <a href="https://studio2201.com" rel="noopener">studio2201</a> · <a href="https://github.com/bumtrips/beatniks-bumtrips-bullshit">source</a></p></div></footer>
 <script defer src="../../js/app.min.js"></script></body></html>
 """
 
