@@ -26,10 +26,15 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: refresh-episodes
+  cancel-in-progress: false
+
 jobs:
   refresh:
     name: Fetch RSS and regenerate episode block
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -56,7 +61,7 @@ jobs:
       - name: Commit and notify IndexNow if changed
         run: |
           set -euo pipefail
-          git add index.src.html index.html styles.min.css js/app.min.js \
+          git add index.src.html index.html 404.html styles.min.css js/app.min.js \
             data/apple_episode_ids.json data/parsed_episodes.json data/episode_descriptions.json \
             sitemap.xml episodes/
           if git diff --cached --quiet; then

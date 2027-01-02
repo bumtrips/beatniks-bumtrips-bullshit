@@ -20,7 +20,8 @@ platforms (Apple, Spotify, Anchor) and the RSS feed URL.
 - **Zero inline styles:** All styling lives in `styles.min.css` (no `style="..."` or `.style` mutations in app JS).
 - **Referrer policy:** `<meta name="referrer" content="strict-origin-when-cross-origin">` on every page.
 - **Sanitized show notes:** RSS descriptions pass through an allowlist HTML sanitizer (`scripts/episodes/sanitize.py`) that strips scripts/iframes/handlers and restricts links to `http://`/`https://` with `rel="noopener noreferrer"`.
-- **Deterministic CI:** The daily `refresh-episodes` build is idempotent and only commits/pings IndexNow when episode data or assets actually change.
+- **Edge HTTP response headers (Cloudflare):** Sets `Content-Security-Policy: frame-ancestors 'none'`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()` at the edge.
+- **Deterministic, hardened CI:** The daily `refresh-episodes` workflow uses `concurrency` locking, a 15-minute `timeout-minutes` cap, stages regenerated `404.html`, and only commits/pings IndexNow when episode data or assets actually change.
 
 ## What can still be reported
 
