@@ -14,6 +14,14 @@ no server-side code, no database, no API, and no authentication.
 The only outbound interaction on the site is links to external podcast
 platforms (Apple, Spotify, Anchor) and the RSS feed URL.
 
+## Browser security controls
+
+- **Strict, hash-pinned Content Security Policy (`<meta>`):** Every generated page emits a CSP with zero `'unsafe-inline'`, pinning the single inline theme-boot script by its exact SHA-256 hash (`script-src 'self' 'sha256-...'`). External resources are limited to Google Fonts (`style-src`/`font-src`), CloudFront episode art (`img-src`), and Anchor/CloudFront/SpotifyCDN audio (`media-src`), with `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, and `upgrade-insecure-requests`.
+- **Zero inline styles:** All styling lives in `styles.min.css` (no `style="..."` or `.style` mutations in app JS).
+- **Referrer policy:** `<meta name="referrer" content="strict-origin-when-cross-origin">` on every page.
+- **Sanitized show notes:** RSS descriptions pass through an allowlist HTML sanitizer (`scripts/episodes/sanitize.py`) that strips scripts/iframes/handlers and restricts links to `http://`/`https://` with `rel="noopener noreferrer"`.
+- **Deterministic CI:** The daily `refresh-episodes` build is idempotent and only commits/pings IndexNow when episode data or assets actually change.
+
 ## What can still be reported
 
 If you spot any of the following, please report it:

@@ -39,7 +39,7 @@
   font-size: 0.95rem;
   letter-spacing: 0.04em;
   color: var(--accent);
-  box-shadow: 0 0 32px rgba(200, 255, 0, 0.4);
+  box-shadow: 0 0 32px color-mix(in srgb, var(--accent) 40%, transparent);
   z-index: 10000;
   opacity: 0;
   pointer-events: none;
@@ -72,5 +72,8 @@
 .receiving.show {
   opacity: 1;
   transform: translateY(0);
+}
+body.has-mini-player .receiving {
+  bottom: 116px;
 }
 

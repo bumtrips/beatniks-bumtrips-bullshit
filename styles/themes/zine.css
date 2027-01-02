@@ -1,5 +1,6 @@
 /* ---------- Theme 2: ZINE (risograph press) ---------- */
 html[data-theme="zine"] {
+  color-scheme: light;
   --bg: #f3eee2;
   --bg-elev: #ebe3d0;
   --fg: #1a1a1a;

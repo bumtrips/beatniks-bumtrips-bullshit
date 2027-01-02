@@ -4,6 +4,11 @@
       <a id="mini-player-title" href="#episodes">Episode</a>
     </div>
     <audio id="mini-player-audio" class="mini-player-audio" controls preload="none"></audio>
+    <div class="player-ctrl-group" aria-label="Playback controls">
+      <button type="button" class="player-ctrl-btn" data-seek="-15" aria-label="Back 15 seconds">−15s</button>
+      <button type="button" class="player-ctrl-btn" data-seek="15" aria-label="Forward 15 seconds">+15s</button>
+      <button type="button" class="player-ctrl-btn" data-speed-btn aria-label="Playback speed 1x">1×</button>
+    </div>
     <button type="button" id="mini-player-close" class="mini-player-close" aria-label="Close audio player">✕</button>
   </div>
 </div>

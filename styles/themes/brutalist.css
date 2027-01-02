@@ -1,5 +1,6 @@
 /* ---------- Theme 6: BRUTALIST (anti-design) ---------- */
 html[data-theme="brutalist"] {
+  color-scheme: light;
   --bg: #fafaf6;
   --bg-elev: #f0f0e8;
   --fg: #0a0a0a;

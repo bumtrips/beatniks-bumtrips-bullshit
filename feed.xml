@@ -9,10 +9,11 @@
   valid XML document instead of a 404, and so search engines / feed
   readers that auto-discover /feed.xml find a hint.
 -->
-<rss version="2.0">
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
   <channel>
     <title>Beatniks, Bumtrips, Bullshit — RSS pointer</title>
     <link>https://anchor.fm/s/4431c4ac/podcast/rss</link>
+    <itunes:new-feed-url>https://anchor.fm/s/4431c4ac/podcast/rss</itunes:new-feed-url>
     <description>
       The real RSS feed for this show lives on Anchor. Please subscribe at:
       https://anchor.fm/s/4431c4ac/podcast/rss

@@ -1,5 +1,6 @@
 /* ---------- Theme 8: CASSETTE (Santa Cruz 1970s TDK J-card) ---------- */
 html[data-theme="cassette"] {
+  color-scheme: light;
   --bg: #f6efe0;
   --bg-elev: #ebe0c8;
   --fg: #1d2228;

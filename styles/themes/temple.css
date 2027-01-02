@@ -1,5 +1,6 @@
 /* ---------- Theme 5: TEMPLE (stained glass / jewel tones) ---------- */
 html[data-theme="temple"] {
+  color-scheme: dark;
   --bg: #0a0420;
   --bg-elev: #150a30;
   --fg: #d4af37;

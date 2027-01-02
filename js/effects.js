@@ -25,8 +25,8 @@
   }
 
   var qIdx = 0;
-  var i = 0;
-  var erasing = false;
+  var i = el.textContent ? el.textContent.length : 0;
+  var erasing = i > 0;
   var pendingTimer = null;
 
   function tick() {
@@ -61,33 +61,43 @@
     }
   });
 
-  tick();
+  if (erasing) {
+    pendingTimer = setTimeout(tick, 4200);
+  } else {
+    tick();
+  }
 })();
 
-// 2. Konami code easter egg: up up down down left right left right B A.
+// 2. Konami code easter egg: unlocks secret "astral" theme + message.
 (function konami() {
-  var seq = [38,38,40,40,37,39,37,39,66,65];
+  var seq = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
   var buf = [];
   var msg = document.getElementById('konami-msg');
-  if (!msg) return;
   window.addEventListener('keydown', function (e) {
-    buf.push(e.keyCode);
+    if (!e.key) return;
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    buf.push(k);
     if (buf.length > seq.length) buf.shift();
     if (buf.join(',') === seq.join(',')) {
-      msg.textContent = '↳ transmission unlocked · carry the signal';
-      msg.classList.add('show');
-      setTimeout(function () { msg.classList.remove('show'); msg.textContent = ''; }, 4200);
       buf = [];
+      try {
+        window.dispatchEvent(new CustomEvent('bbb:konami'));
+      } catch (err) {}
+      if (msg) {
+        msg.textContent = '\u21B3 astral frequency unlocked \u00B7 carry the signal';
+        msg.classList.add('show');
+        setTimeout(function () { msg.classList.remove('show'); msg.textContent = ''; }, 4200);
+      }
     }
   });
 })();
 
-// 3. Rare transmission glitch — toggle a class on <body> for ~110ms at random intervals.
+// 3. Rare transmission glitch — gated behind AUTO mode and reduced-motion.
 (function glitch() {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
   function fire() {
-    if (!document.hidden) {
+    if (!document.hidden && document.documentElement.getAttribute('data-auto') === 'on') {
       document.body.classList.add('glitch-on');
       setTimeout(function () { document.body.classList.remove('glitch-on'); }, 110);
     }
@@ -110,32 +120,58 @@
   setTimeout(fire, 14000);
 })();
 
-// 5. "Receiving" ticker — random signal phrases that flash in the corner.
+// 5. "Receiving" ticker — random signal phrases (gated behind AUTO mode).
 (function receiving() {
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
   var listEl = document.querySelector('[data-ep-count]');
-  var epCount = (listEl && listEl.getAttribute('data-ep-count')) || '227';
+  var epCount = (listEl && listEl.getAttribute('data-ep-count')) || '';
   var phrases = [
-    'RECEIVING · BERLIN \u2194 SANTA CRUZ',
-    'DECODING · ' + epCount + ' transmissions',
-    'CARRIER · ON THE AIR',
-    'SIGNAL · LOCKED',
-    'SCANNING · FIELD FREQ',
-    'LISTENING · SPIRIT IN THE WIRE'
+    'RECEIVING \u00B7 BERLIN \u2194 SANTA CRUZ',
+    epCount ? ('DECODING \u00B7 ' + epCount + ' transmissions') : 'DECODING \u00B7 ARCHIVE STREAM',
+    'CARRIER \u00B7 ON THE AIR',
+    'SIGNAL \u00B7 LOCKED',
+    'SCANNING \u00B7 FIELD FREQ',
+    'LISTENING \u00B7 SPIRIT IN THE WIRE'
   ];
   var node = document.createElement('div');
   node.className = 'receiving';
   node.setAttribute('aria-hidden', 'true');
   document.body.appendChild(node);
   function fire() {
-    if (!document.hidden) {
+    if (!document.hidden && document.documentElement.getAttribute('data-auto') === 'on') {
       var p = phrases[Math.floor(Math.random() * phrases.length)];
-      node.textContent = '↳ ' + p;
+      node.textContent = '\u21B3 ' + p;
       node.classList.add('show');
       setTimeout(function () { node.classList.remove('show'); }, 1800);
     }
     setTimeout(fire, 7000 + Math.random() * 9000);
   }
   setTimeout(fire, 5500);
+})();
+
+// 6. Live Berlin <-> Santa Cruz field clock in the hero metadata.
+(function fieldClock() {
+  var el = document.getElementById('field-clock');
+  if (!el || typeof Intl === 'undefined' || !Intl.DateTimeFormat) return;
+  var fmtBerlin;
+  var fmtSC;
+  try {
+    fmtBerlin = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', hour12: false
+    });
+    fmtSC = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit', hour12: false
+    });
+  } catch (e) {
+    return;
+  }
+  function update() {
+    if (document.hidden) return;
+    var now = new Date();
+    el.textContent = 'BER ' + fmtBerlin.format(now) + ' \u21C4 SC ' + fmtSC.format(now);
+  }
+  update();
+  setInterval(update, 60000);
+  document.addEventListener('visibilitychange', update);
 })();

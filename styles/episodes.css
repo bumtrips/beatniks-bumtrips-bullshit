@@ -80,6 +80,8 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--bg-elev);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
 }
 .ep-no {
   font-family: var(--serif);

@@ -15,7 +15,8 @@ html[data-theme="acidpaper"] .receiving {
 html[data-theme="radio"] .receiving,
 html[data-theme="temple"] .receiving,
 html[data-theme="berlin"] .receiving,
-html[data-theme="noir"] .receiving {
+html[data-theme="noir"] .receiving,
+html[data-theme="astral"] .receiving {
   background: var(--bg-elev);
 }
 
@@ -24,7 +25,7 @@ html[data-theme="cyber"] { /* default :root above applies */ }
 
 /* ---------- Trip transition + page transitions pause under reduced-motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  html.tripping { animation: none; }
+  html.tripping main { animation: none; }
   body { transition: none; }
 }
 
@@ -80,11 +81,17 @@ html[data-theme="cyber"] { /* default :root above applies */ }
     --fg-mute: #24193c;
     --accent: #3d1273;
   }
+  html[data-theme="astral"] {
+    --fg-mute: #d8d0ff;
+    --accent: #b0fbff;
+    --accent-2: #e5b3ff;
+  }
 }
 
 /* ---------- P0.7: forced-colors (Windows High Contrast Mode) ---------- */
 @media (forced-colors: active) {
-  :root {
+  :root,
+  html[data-theme] {
     --bg: Canvas;
     --bg-elev: Canvas;
     --fg: CanvasText;
@@ -98,7 +105,7 @@ html[data-theme="cyber"] { /* default :root above applies */ }
   .transmission-glitch,
   .acid-invert,
   body::before { display: none !important; }
-  /* All interactive surfaces must be visible in forced-colors. */
+  /* All interactive surfaces must remain clearly bordered in forced-colors. */
   .btn,
   .platform,
   .brand-mark,
@@ -110,11 +117,13 @@ html[data-theme="cyber"] { /* default :root above applies */ }
   .ep-copy-btn,
   .ep-pager-link,
   .trail-card,
+  .vibe-chip,
+  .player-ctrl-btn,
+  .shortcuts-dialog,
   .mini-player,
   .mini-player-close,
   .episode {
     border: 1px solid CanvasText !important;
-    forced-color-adjust: none;
   }
   .btn-primary {
     background: Highlight !important;

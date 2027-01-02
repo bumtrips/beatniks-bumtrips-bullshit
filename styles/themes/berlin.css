@@ -1,5 +1,6 @@
 /* ---------- Theme 7: BERLIN (U-Bahn midnight concrete & neon) ---------- */
 html[data-theme="berlin"] {
+  color-scheme: dark;
   --bg: #0c1014;
   --bg-elev: #141b22;
   --fg: #e8f1f5;

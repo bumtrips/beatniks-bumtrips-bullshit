@@ -9,7 +9,6 @@ import json
 import os
 import subprocess
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 
 from episodes import (
@@ -17,12 +16,11 @@ from episodes import (
     EPCOUNT_OPEN,
     EPISODES_END,
     EPISODES_START,
-    LASTREFRESH_CLOSE,
-    LASTREFRESH_OPEN,
     MARQUEE_CLOSE,
     MARQUEE_OPEN,
     N_EPISODES,
 )
+from episodes.chrome import write_404_page
 from episodes.index_page import write_episodes_index
 from episodes.pages import generate_all, write_sitemap
 from episodes.regions import (
@@ -66,12 +64,18 @@ def load_json(path: Path) -> object:
 
 
 def main() -> int:
-    index_path = sys.argv[1] if len(sys.argv) > 1 else "index.src.html"
+    args = sys.argv[1:]
+    no_fetch = False
+    if "--no-fetch" in args:
+        no_fetch = True
+        args = [a for a in args if a != "--no-fetch"]
+    index_path = args[0] if args else "index.src.html"
     if not os.path.exists(index_path):
         print(f"error: {index_path} not found", file=sys.stderr)
         return 2
 
-    run_fetcher()
+    if not no_fetch:
+        run_fetcher()
 
     if not PARSED_PATH.exists():
         print("error: data/parsed_episodes.json missing after fetch", file=sys.stderr)
@@ -95,7 +99,6 @@ def main() -> int:
     new_ep_block = render_episodes_block(latest, total, cached)
     new_marquee = render_marquee_items(eps[:12])
     new_epcount = str(total)
-    new_ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     cur_ep_block = _norm(extract_region(original, EPISODES_START, EPISODES_END)) if EPISODES_START in original else None
     cur_marquee = _norm(extract_inline(original, MARQUEE_OPEN, MARQUEE_CLOSE)) if MARQUEE_OPEN in original else None
@@ -109,21 +112,21 @@ def main() -> int:
 
     if content_changed:
         new_text = replace_region(original, EPISODES_START, EPISODES_END, new_ep_block)
-        new_text = replace_inline(new_text, LASTREFRESH_OPEN, LASTREFRESH_CLOSE, new_ts)
         new_text = replace_inline(new_text, EPCOUNT_OPEN, EPCOUNT_CLOSE, new_epcount)
         new_text = replace_inline(new_text, MARQUEE_OPEN, MARQUEE_CLOSE, new_marquee)
         if new_text != original:
             with open(index_path, "w", encoding="utf-8") as f:
                 f.write(new_text)
-            print(f"updated index: {total} episodes, {len(latest)} shown, refresh={new_ts}")
+            print(f"updated index: {total} episodes, {len(latest)} shown")
     else:
         print(f"index unchanged ({total} episodes)")
 
     related_map = compute_related(eps, desc_map, k=3)
     written, unchanged, pruned = generate_all(REPO_ROOT, eps, desc_map, cached, related_map)
-    hub_changed = write_episodes_index(REPO_ROOT, eps, cached)
+    hub_changed = write_episodes_index(REPO_ROOT, eps, cached, desc_map)
     sm_changed = write_sitemap(REPO_ROOT, eps)
-    print(f"pages: {written} written, {unchanged} unchanged, {pruned} pruned; hub={hub_changed}; sitemap={sm_changed}")
+    err_changed = write_404_page(REPO_ROOT, eps[0]["slug"], total)
+    print(f"pages: {written} written, {unchanged} unchanged, {pruned} pruned; hub={hub_changed}; sitemap={sm_changed}; 404={err_changed}")
     return 0
 
 

@@ -38,9 +38,10 @@ Use `↻` in the header to cycle themes manually (persisted in `localStorage`) o
 - **HTML/CSS/JS only** — no npm, no framework, no bundler
 - **GitHub Pages** + custom domain `bumtrips.com` (`CNAME`)
 - **WCAG 2.1 AA**: skip links, focus rings, `prefers-contrast`, `forced-colors`, safe-area insets, 44 px tap targets, verified theme contrast
-- **Ten themes** with on-demand Google Fonts loading (`ensureThemeFonts()`)
-- **Searchable archive & episode pages**: lazy-loads `data/parsed_episodes.json` + `data/apple_episode_ids.json` on demand to search all episodes (titles + show-note excerpts), with auto-generated `/episodes/<slug>/index.html` pages, full `sitemap.xml`, `PodcastEpisode` JSON-LD, sanitized show notes, `?t=` timestamp sharing, and inline `<audio>` playback
-- **Bundled & minified**: `scripts/minify.py` resolves section includes, bundles and minifies `styles/*.css` into `styles.min.css`, bundles `js/*.js` into deferred `js/app.min.js`, and generates `index.html`
+- **Ten themes** (+ a secret Konami-unlocked `astral` theme) with on-demand Google Fonts loading (`ensureThemeFonts()`) and flash-free saved-theme boot
+- **Searchable archive & episode pages**: lazy-loads `data/parsed_episodes.json` + `data/apple_episode_ids.json` on demand with multi-term search, `/episodes/` vibe filter chips, auto-generated `/episodes/<slug>/index.html` pages, full `sitemap.xml`, `PodcastEpisode` / `AudioObject` JSON-LD, sanitized show notes, `?t=` timestamp sharing, and inline `<audio>` playback
+- **Shortwave Drift & player tools**: random transmission tuner (`Drift`), resume-where-you-left-off `localStorage` playback memory, `±15s` seek & `1×–2×` speed toggle, `MediaSession` controls, Berlin ⇄ Santa Cruz live field clock, and keyboard shortcuts (`?` field manual)
+- **Bundled & minified**: `scripts/minify.py` resolves section includes, bundles and minifies `styles/*.css` into `styles.min.css`, bundles `js/*.js` into deferred `js/app.min.js`, and generates cache-busted, idempotent `index.html`
 
 ---
 
@@ -102,4 +103,4 @@ Built and managed by [studio2201](https://studio2201.com). The recording, the ta
 
 ## License & copyright
 
-© 2026 bumtrips. See [`LICENSE`](./LICENSE). The site code is intentionally unlicensed for redistribution — the brand and audio are the show's.
+© 2026–2027 bumtrips. See [`LICENSE`](./LICENSE). The site code is intentionally unlicensed for redistribution — the brand and audio are the show's.

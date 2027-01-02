@@ -1,0 +1,53 @@
+/* ---------- Secret Theme 11: ASTRAL (Konami-unlocked cosmos) ---------- */
+html[data-theme="astral"] {
+  color-scheme: dark;
+  --bg: #070514;
+  --bg-elev: #110d29;
+  --fg: #ede8ff;
+  --fg-mute: #b4a9e0;
+  --accent: #7df9ff;
+  --accent-2: #d580ff;
+  --accent-3: #ffe07a;
+  --line: rgba(125, 249, 255, 0.22);
+  --serif: "Syne", "Big Shoulders Display", sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  --mono: "Space Mono", ui-monospace, monospace;
+}
+html[data-theme="astral"] body {
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(213, 128, 255, 0.14), transparent 46%),
+    radial-gradient(circle at 82% 76%, rgba(125, 249, 255, 0.12), transparent 48%);
+}
+html[data-theme="astral"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9996;
+  background-image:
+    radial-gradient(rgba(237, 232, 255, 0.35) 1px, transparent 1px),
+    radial-gradient(rgba(125, 249, 255, 0.25) 1px, transparent 1px);
+  background-size: 97px 97px, 149px 149px;
+  background-position: 0 0, 41px 67px;
+  opacity: 0.45;
+}
+html[data-theme="astral"] .btn { border-radius: 999px; }
+html[data-theme="astral"] .btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+}
+html[data-theme="astral"] .btn-primary:hover {
+  background: #b0fbff;
+  color: var(--bg);
+  filter: none;
+}
+html[data-theme="astral"] .btn-ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--fg);
+}
+html[data-theme="astral"] .hero {
+  background:
+    radial-gradient(900px 460px at 85% -10%, rgba(125, 249, 255, 0.16), transparent 60%),
+    radial-gradient(750px 400px at -5% 110%, rgba(213, 128, 255, 0.16), transparent 60%);
+}

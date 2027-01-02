@@ -1,6 +1,5 @@
-/* styles.css — import manifest over styles/ (256-line cap).
-   minify.py minifies this file to styles.min.css; the @imports
-   survive minification and resolve relative to this file's URL. */
+/* styles.css — import manifest over styles/ (256-line cap per source file).
+   scripts/minify.py inlines all local @imports and minifies into styles.min.css. */
 @import url("styles/base.css");
 @import url("styles/chrome.css");
 @import url("styles/sections.css");
@@ -8,6 +7,7 @@
 @import url("styles/episode-page.css");
 @import url("styles/fx.css");
 @import url("styles/responsive.css");
+@import url("styles/bum.css");
 @import url("styles/themes/zine.css");
 @import url("styles/themes/radio.css");
 @import url("styles/themes/desert.css");
@@ -17,4 +17,5 @@
 @import url("styles/themes/cassette.css");
 @import url("styles/themes/noir.css");
 @import url("styles/themes/acidpaper.css");
+@import url("styles/themes/astral.css");
 @import url("styles/themes/overrides.css");

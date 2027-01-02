@@ -56,7 +56,8 @@ def render_episodes_block(eps: list[dict], total: int, apple_map: dict[str, dict
                 f'<li><button type="button" class="ep-play-btn" '
                 f'data-play-src="{html.escape(audio_url, quote=True)}" '
                 f'data-play-title="{title_esc}" data-play-num="{num_str}" '
-                f'data-play-url="{ep_url}" aria-label="Play &ldquo;{title_esc}&rdquo; inline">▶ Play</button></li>'
+                f'data-play-url="{ep_url}" data-play-slug="{html.escape(slug, quote=True)}" '
+                f'aria-label="Play &ldquo;{title_esc}&rdquo; inline">▶ Play</button></li>'
             )
         if spotify_url:
             platforms.append(

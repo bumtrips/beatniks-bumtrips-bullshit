@@ -19,35 +19,25 @@
   function slugify(title) {
     return (title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'episode';
   }
-
   function fmtDate(pub) {
     if (!pub) return '\u2014';
     var d = new Date(pub);
-    if (isNaN(d.getTime())) return String(pub).slice(0, 10) || '\u2014';
-    return d.toISOString().slice(0, 10);
+    return isNaN(d.getTime()) ? (String(pub).slice(0, 10) || '\u2014') : d.toISOString().slice(0, 10);
   }
-
   function fmtDur(dur) {
     if (!dur) return '\u2014';
-    var parts = String(dur).split(':');
-    if (parts.length === 3) {
-      var h = parseInt(parts[0], 10);
-      var m = parseInt(parts[1], 10);
+    var p = String(dur).split(':');
+    if (p.length === 3) {
+      var h = parseInt(p[0], 10), m = parseInt(p[1], 10);
       if (!isNaN(h) && !isNaN(m)) return h + 'h ' + (m < 10 ? '0' : '') + m + 'm';
     }
-    if (parts.length === 2) {
-      var mm = parseInt(parts[0], 10);
-      var ss = parseInt(parts[1], 10);
+    if (p.length === 2) {
+      var mm = parseInt(p[0], 10), ss = parseInt(p[1], 10);
       if (!isNaN(mm) && !isNaN(ss)) return mm + ':' + (ss < 10 ? '0' : '') + ss;
     }
     return dur;
   }
-
-  function padNum(n) {
-    var s = String(n);
-    while (s.length < 3) s = '0' + s;
-    return s;
-  }
+  function padNum(n) { var s = String(n); while (s.length < 3) s = '0' + s; return s; }
 
   function makePill(href, label, epTitle) {
     var li = document.createElement('li');
@@ -73,6 +63,7 @@
     btn.setAttribute('data-play-title', ep.title);
     btn.setAttribute('data-play-num', ep.numStr);
     btn.setAttribute('data-play-url', ep.url);
+    btn.setAttribute('data-play-slug', ep.slug);
     btn.setAttribute('aria-label', 'Play "' + ep.title + '" inline');
     btn.textContent = '\u25B6 Play';
     li.appendChild(btn);
@@ -131,15 +122,14 @@
     moreBtn.hidden = shown >= filtered.length;
   }
 
+  function matchesAllTerms(hay, terms) {
+    for (var i = 0; i < terms.length; i++) if (hay.indexOf(terms[i]) === -1) return false;
+    return true;
+  }
   function applyFilter() {
     var q = searchEl.value.trim().toLowerCase();
-    if (!q) {
-      filtered = allEps;
-    } else {
-      filtered = allEps.filter(function (ep) {
-        return ep.haystack.indexOf(q) !== -1;
-      });
-    }
+    var terms = q ? q.split(/\s+/).filter(Boolean) : [];
+    filtered = terms.length ? allEps.filter(function (ep) { return matchesAllTerms(ep.haystack, terms); }) : allEps;
     renderSlice(true);
   }
 
@@ -170,6 +160,7 @@
         var excerpt = ep.excerpt || '';
         return {
           title: title,
+          slug: slug,
           url: 'episodes/' + slug + '/',
           audio: ep.audio || '',
           link: ep.link || '',
@@ -203,7 +194,7 @@
   moreBtn.addEventListener('click', function () { renderSlice(false); });
 })();
 
-// Static list filter for /episodes/index.html
+// Static list filter + vibe chips for /episodes/index.html
 (function staticEpisodesFilter() {
   var input = document.querySelector('[data-static-filter]');
   if (!input) return;
@@ -211,19 +202,40 @@
   if (!list) return;
   var statusEl = document.getElementById('episodes-filter-status');
   var items = Array.prototype.slice.call(list.children);
-  input.addEventListener('input', function () {
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.vibe-chip[data-vibe]'));
+  var activeVibe = 'all';
+
+  function update() {
     var q = input.value.trim().toLowerCase();
+    var terms = q ? q.split(/\s+/).filter(Boolean) : [];
     var shown = 0;
     for (var i = 0; i < items.length; i++) {
       var hay = items[i].getAttribute('data-ep-search') || '';
-      var match = !q || hay.indexOf(q) !== -1;
+      var tags = ' ' + (items[i].getAttribute('data-ep-tags') || '') + ' ';
+      var vibeOk = activeVibe === 'all' || tags.indexOf(' ' + activeVibe + ' ') !== -1;
+      var textOk = true;
+      for (var j = 0; j < terms.length; j++) {
+        if (hay.indexOf(terms[j]) === -1) { textOk = false; break; }
+      }
+      var match = vibeOk && textOk;
       items[i].hidden = !match;
       if (match) shown++;
     }
     if (statusEl) {
-      statusEl.textContent = q
+      statusEl.textContent = (terms.length || activeVibe !== 'all')
         ? ('Showing ' + shown + ' matching of ' + items.length + ' episodes.')
         : ('Showing all ' + items.length + ' episodes.');
     }
-  });
+  }
+
+  input.addEventListener('input', update);
+  for (var c = 0; c < chips.length; c++) {
+    chips[c].addEventListener('click', function () {
+      activeVibe = this.getAttribute('data-vibe') || 'all';
+      for (var k = 0; k < chips.length; k++) {
+        chips[k].setAttribute('aria-pressed', chips[k] === this ? 'true' : 'false');
+      }
+      update();
+    });
+  }
 })();

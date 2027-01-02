@@ -13,6 +13,7 @@
   var SCROLL_COOLDOWN_MS = 15000;
   var KEY_THEME = 'bbb.theme';
   var KEY_AUTO = 'bbb.auto';
+  var KEY_ASTRAL = 'bbb.astral';
 
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
@@ -26,6 +27,9 @@
   }
 
   var savedTheme = storeGet(KEY_THEME);
+  if (storeGet(KEY_ASTRAL) === '1' || savedTheme === 'astral') {
+    if (THEMES.indexOf('astral') < 0) THEMES.push('astral');
+  }
   var idx = savedTheme ? THEMES.indexOf(savedTheme) : 0;
   if (idx < 0) idx = 0;
 
@@ -57,7 +61,7 @@
       url = 'https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=DM+Sans:wght@400&display=swap';
     } else if (theme === 'noir') {
       url = 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Libre+Baskerville:wght@400&display=swap';
-    } else if (theme === 'acidpaper') {
+    } else if (theme === 'acidpaper' || theme === 'astral') {
       url = 'https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap';
     } else {
       return;
@@ -181,6 +185,15 @@
     } else {
       scheduleAuto();
     }
+  });
+
+  window.addEventListener('bbb:konami', function () {
+    storeSet(KEY_ASTRAL, '1');
+    if (THEMES.indexOf('astral') < 0) THEMES.push('astral');
+    autoEnabled = false;
+    storeSet(KEY_AUTO, 'off');
+    storeSet(KEY_THEME, 'astral');
+    apply(THEMES.indexOf('astral'), true);
   });
 
   apply(idx, false);

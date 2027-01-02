@@ -1,5 +1,6 @@
 /* ---------- Theme 3: RADIO (CRT amber terminal) ---------- */
 html[data-theme="radio"] {
+  color-scheme: dark;
   --bg: #0d0700;
   --bg-elev: #1a0f00;
   --fg: #ffb000;

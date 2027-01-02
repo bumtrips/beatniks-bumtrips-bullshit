@@ -1,5 +1,6 @@
 /* ---------- Theme 10: ACIDPAPER (1960s Fillmore poster / blotter print) ---------- */
 html[data-theme="acidpaper"] {
+  color-scheme: light;
   --bg: #eef5e8;
   --bg-elev: #e0ecd6;
   --fg: #1b1033;

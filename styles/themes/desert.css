@@ -1,5 +1,6 @@
 /* ---------- Theme 4: DESERT (field-recording palette) ---------- */
 html[data-theme="desert"] {
+  color-scheme: light;
   --bg: #d4b896;
   --bg-elev: #dec7a8;
   --fg: #3a2410;

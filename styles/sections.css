@@ -152,9 +152,6 @@
 }
 .hero-meta a {
   color: var(--fg);
-  text-decoration: underline;
-  text-decoration-color: rgba(255,255,255,0.25);
-  text-underline-offset: 3px;
 }
 .hero-meta a:hover { text-decoration-color: var(--accent); }
 

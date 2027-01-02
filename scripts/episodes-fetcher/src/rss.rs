@@ -72,6 +72,18 @@ fn strip_cdata(s: &str) -> String {
     s.to_string()
 }
 
+fn decode_xml_entities(s: &str) -> String {
+    if !s.contains('&') {
+        return s.to_string();
+    }
+    s.replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&apos;", "'")
+        .replace("&#39;", "'")
+        .replace("&amp;", "&")
+}
+
 fn grab(block: &str, tag: &str) -> Option<String> {
     let prefix = format!("<{tag}");
     let close = format!("</{tag}>");
@@ -92,7 +104,10 @@ fn grab(block: &str, tag: &str) -> Option<String> {
             let content_start = tag_end + 1;
             let close_pos = block[content_start..].find(&close)? + content_start;
             let raw = &block[content_start..close_pos];
-            return Some(strip_cdata(raw).trim().to_string());
+            if raw.contains("<![CDATA[") {
+                return Some(strip_cdata(raw).trim().to_string());
+            }
+            return Some(decode_xml_entities(raw).trim().to_string());
         }
         search_from = after_name;
     }
@@ -211,5 +226,20 @@ mod tests {
         assert_eq!(eps[0].audio_type, "audio/x-m4a");
         assert_eq!(eps[0].image_url, "https://cdn.example.com/cover.jpg");
         assert!(eps[0].description.contains("Line \"one\""));
+    }
+
+    #[test]
+    fn decodes_xml_entities_outside_cdata() {
+        let xml = r#"<rss><channel>
+            <item>
+              <title>Rock &amp; Roll &#39;Live&#39; &quot;1&quot; &lt;2&gt; &apos;ok&apos;</title>
+              <link>https://example.com/ep</link>
+              <description><![CDATA[<p>Keep &amp; raw inside CDATA</p>]]></description>
+            </item>
+        </channel></rss>"#;
+        let eps = parse(xml);
+        assert_eq!(eps.len(), 1);
+        assert_eq!(eps[0].title, "Rock & Roll 'Live' \"1\" <2> 'ok'");
+        assert_eq!(eps[0].description, "<p>Keep &amp; raw inside CDATA</p>");
     }
 }

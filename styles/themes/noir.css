@@ -1,5 +1,6 @@
 /* ---------- Theme 9: NOIR (Beatnik jazz cellar / 16mm silver-gelatin) ---------- */
 html[data-theme="noir"] {
+  color-scheme: dark;
   --bg: #0a0a0c;
   --bg-elev: #151519;
   --fg: #eceae4;
