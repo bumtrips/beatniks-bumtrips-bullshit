@@ -5,9 +5,7 @@
   z-index: 5;
   background: var(--bg); /* fallback for browsers without color-mix (Safari <16.2) */
   /* Translucent + theme-aware: 88% of --bg, 12% transparent. */
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: saturate(140%) blur(8px);
-  -webkit-backdrop-filter: saturate(140%) blur(8px);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
   border-bottom: 1px solid var(--line);
 }
 .header-wrap {
@@ -146,7 +144,6 @@
   display: inline-flex;
   white-space: nowrap;
   animation: marquee-scroll 90s linear infinite;
-  will-change: transform;
 }
 .marquee-text {
   display: inline-block;

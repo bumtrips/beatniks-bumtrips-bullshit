@@ -90,9 +90,8 @@ def write_episodes_index(
                 f'<span class="ep-plat-dot" aria-hidden="true"></span>Apple Podcasts</a></li>'
             )
         pills_html = f'<ul class="ep-platforms" aria-label="Listen on">{"".join(pills)}</ul>' if pills else ""
-        search_txt = html.escape(f"{num_str} {ep_num} {title} {excerpt} {date_str}".lower(), quote=True)
         rows.append(
-            f'<li class="episode" data-ep-search="{search_txt}" data-ep-tags="{tags_attr}">'
+            f'<li class="episode" data-ep-tags="{tags_attr}">'
             f'<span class="ep-no">№&nbsp;{num_str}</span>'
             f'<div class="ep-body"><h2 class="ep-title"><a href="{ep_url}">{t_esc}</a></h2>'
             f'<p class="ep-meta">{html.escape(date_str)} · {html.escape(dur_str)}</p>'

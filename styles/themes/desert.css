@@ -27,10 +27,8 @@ html[data-theme="desert"] body::before {
   pointer-events: none;
   z-index: 9996;
   background-image:
-    radial-gradient(rgba(58, 36, 16, 0.06) 1px, transparent 1px);
+    radial-gradient(rgba(58, 36, 16, 0.035) 1px, transparent 1px);
   background-size: 3px 3px;
-  mix-blend-mode: multiply;
-  opacity: 0.5;
 }
 html[data-theme="desert"] .scanlines,
 html[data-theme="desert"] .transmission-glitch,

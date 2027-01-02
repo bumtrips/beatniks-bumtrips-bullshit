@@ -111,7 +111,7 @@ def render_episode_page(
     audio_html = ""
     if ep.get("audio"):
         audio_html = (
-            f'<audio class="ep-audio" controls preload="metadata" data-ep-audio '
+            f'<audio class="ep-audio" controls preload="none" data-ep-audio '
             f'data-ep-slug="{html.escape(slug, quote=True)}" '
             f'aria-label="Play {t_esc}" src="{html.escape(ep["audio"], quote=True)}"></audio>'
         )

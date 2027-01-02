@@ -44,35 +44,37 @@
     return next;
   }
 
-  // Lazy-load the Google Fonts URL that covers a theme's typography.
-  // Cyber (and Space Mono used by radio) already load eagerly in <head>.
-  var fontLoadUrls = {};
+  // Single-slot Google Fonts loader: keeps only the active theme's faces
+  // attached so cycling themes releases unused font memory (cached on revisit).
+  var THEME_FONT_URLS = {
+    cyber: 'https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400&family=Space+Mono:wght@400;700&display=swap',
+    radio: 'https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap',
+    zine: 'https://fonts.googleapis.com/css2?family=Special+Elite&family=Crimson+Pro:wght@400&display=swap',
+    desert: 'https://fonts.googleapis.com/css2?family=Yeseva+One&family=Source+Sans+3:wght@400&display=swap',
+    temple: 'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@400&display=swap',
+    berlin: 'https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=IBM+Plex+Sans:wght@400&family=IBM+Plex+Mono:wght@400;700&display=swap',
+    cassette: 'https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=DM+Sans:wght@400&family=Space+Mono:wght@400;700&display=swap',
+    noir: 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Libre+Baskerville:wght@400&family=Space+Mono:wght@400;700&display=swap',
+    acidpaper: 'https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400&family=Space+Mono:wght@400;700&display=swap',
+    astral: 'https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400&family=Space+Mono:wght@400;700&display=swap'
+  };
   function ensureThemeFonts(theme) {
-    var url;
-    if (theme === 'zine') {
-      url = 'https://fonts.googleapis.com/css2?family=Special+Elite&family=Crimson+Pro:wght@400&display=swap';
-    } else if (theme === 'desert') {
-      url = 'https://fonts.googleapis.com/css2?family=Yeseva+One&family=Source+Sans+3:wght@400&display=swap';
-    } else if (theme === 'temple') {
-      url = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@400&display=swap';
-    } else if (theme === 'berlin') {
-      url = 'https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=IBM+Plex+Sans:wght@400&family=IBM+Plex+Mono:wght@400;700&display=swap';
-    } else if (theme === 'cassette') {
-      url = 'https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=DM+Sans:wght@400&display=swap';
-    } else if (theme === 'noir') {
-      url = 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Libre+Baskerville:wght@400&display=swap';
-    } else if (theme === 'acidpaper' || theme === 'astral') {
-      url = 'https://fonts.googleapis.com/css2?family=Syne:wght@700;800&display=swap';
-    } else {
+    var url = THEME_FONT_URLS[theme] || '';
+    var link = document.getElementById('theme-fonts');
+    if (!url) {
+      if (link && link.parentNode) link.parentNode.removeChild(link);
       return;
     }
-    if (fontLoadUrls[url]) return;
-    fontLoadUrls[url] = true;
-    var l = document.createElement('link');
-    l.rel = 'stylesheet';
-    l.href = url;
-    l.crossOrigin = 'anonymous';
-    document.head.appendChild(l);
+    if (!link) {
+      link = document.createElement('link');
+      link.id = 'theme-fonts';
+      link.rel = 'stylesheet';
+      link.crossOrigin = 'anonymous';
+      link.href = url;
+      document.head.appendChild(link);
+    } else if (link.getAttribute('href') !== url) {
+      link.href = url;
+    }
   }
 
   var cycleBtn = document.getElementById('theme-cycle');

@@ -75,7 +75,7 @@ def bundle_js(root: Path, paths: list[str]) -> str:
             stripped = line.strip()
             if not stripped or stripped.startswith("//"):
                 continue
-            lines.append(line.rstrip())
+            lines.append(stripped)
         chunks.append("\n".join(lines))
     return "\n".join(chunks) + "\n"
 

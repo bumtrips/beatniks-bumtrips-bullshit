@@ -91,7 +91,10 @@
       if (!isFinite(el.duration) || sec < el.duration) { el.currentTime = sec; if (onDone) onDone(); }
     };
     if (el.readyState >= 1) go();
-    else el.addEventListener('loadedmetadata', go, { once: true });
+    else {
+      if (el.preload === 'none') { el.preload = 'metadata'; el.load(); }
+      el.addEventListener('loadedmetadata', go, { once: true });
+    }
   }
 
   var epAudio = document.querySelector('[data-ep-audio]');

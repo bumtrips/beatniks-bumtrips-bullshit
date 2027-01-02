@@ -80,6 +80,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--bg-elev);
+  contain: layout style;
   content-visibility: auto;
   contain-intrinsic-size: auto 180px;
 }

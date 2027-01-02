@@ -3,6 +3,7 @@
 
 /* ---------- Acid flashback #2: rare full-page colour invert ---------- */
 .acid-invert {
+  display: none;
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -12,6 +13,7 @@
   opacity: 0;
 }
 body.acid-on .acid-invert {
+  display: block;
   animation: acid-flash 700ms ease-in-out;
 }
 @keyframes acid-flash {
@@ -37,16 +39,16 @@ body.acid-on .acid-invert {
   z-index: 9998;
   background-image: repeating-linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.025) 0px,
-    rgba(255, 255, 255, 0.025) 1px,
+    rgba(255, 255, 255, 0.028) 0px,
+    rgba(255, 255, 255, 0.028) 1px,
     transparent 1px,
     transparent 3px
   );
-  mix-blend-mode: overlay;
 }
 
 /* ---------- Transmission glitch (rare, CSS-only) ---------- */
 .transmission-glitch {
+  display: none;
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -55,6 +57,7 @@ body.acid-on .acid-invert {
   opacity: 0;
 }
 body.glitch-on .transmission-glitch {
+  display: block;
   animation: glitch-flash 110ms steps(2, end);
 }
 @keyframes glitch-flash {
@@ -94,32 +97,24 @@ html.tripping main {
 }
 @keyframes trip {
   0% {
-    filter: blur(0) hue-rotate(0deg) saturate(1) brightness(1);
-    transform: translate(0, 0) scale(1);
+    filter: hue-rotate(0deg) saturate(1) brightness(1);
+    opacity: 1;
   }
-  12% {
-    filter: blur(4px) hue-rotate(60deg) saturate(1.4) brightness(1.1);
-    transform: translate(-2px, 1px) scale(1.004);
+  25% {
+    filter: hue-rotate(110deg) saturate(1.35) brightness(1.1);
+    opacity: 0.8;
   }
-  28% {
-    filter: blur(9px) hue-rotate(160deg) saturate(0.7) brightness(1.2);
-    transform: translate(3px, -2px) scale(0.996);
+  50% {
+    filter: hue-rotate(220deg) saturate(0.85) brightness(0.95);
+    opacity: 0.72;
   }
-  44% {
-    filter: blur(14px) hue-rotate(240deg) saturate(1.6) brightness(0.85);
-    transform: translate(-1px, 3px) scale(1.008);
-  }
-  60% {
-    filter: blur(16px) hue-rotate(300deg) saturate(0.6) brightness(1.15);
-    transform: translate(2px, -1px) scale(0.992);
-  }
-  78% {
-    filter: blur(8px) hue-rotate(340deg) saturate(1.3) brightness(1);
-    transform: translate(-1px, 1px) scale(1.002);
+  75% {
+    filter: hue-rotate(310deg) saturate(1.3) brightness(1.05);
+    opacity: 0.86;
   }
   100% {
-    filter: blur(0) hue-rotate(360deg) saturate(1) brightness(1);
-    transform: translate(0, 0) scale(1);
+    filter: hue-rotate(360deg) saturate(1) brightness(1);
+    opacity: 1;
   }
 }
 

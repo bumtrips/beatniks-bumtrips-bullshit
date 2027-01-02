@@ -92,38 +92,49 @@
   });
 })();
 
+// Helper: run a periodic callback only when tab is visible and AUTO mode is on.
+function scheduleAutoEffect(initialMs, minMs, randMs, fn) {
+  var timer = null;
+  function schedule(delay) {
+    if (timer) clearTimeout(timer);
+    if (document.hidden) { timer = null; return; }
+    timer = setTimeout(function () {
+      timer = null;
+      if (!document.hidden && document.documentElement.getAttribute('data-auto') === 'on') fn();
+      schedule(minMs + Math.random() * randMs);
+    }, delay);
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      if (timer) { clearTimeout(timer); timer = null; }
+    } else if (!timer) {
+      schedule(minMs * 0.5 + Math.random() * randMs * 0.5);
+    }
+  });
+  schedule(initialMs);
+}
+
 // 3. Rare transmission glitch — gated behind AUTO mode and reduced-motion.
 (function glitch() {
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) return;
-  function fire() {
-    if (!document.hidden && document.documentElement.getAttribute('data-auto') === 'on') {
-      document.body.classList.add('glitch-on');
-      setTimeout(function () { document.body.classList.remove('glitch-on'); }, 110);
-    }
-    setTimeout(fire, 18000 + Math.random() * 32000);
-  }
-  setTimeout(fire, 9000);
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  scheduleAutoEffect(9000, 18000, 32000, function () {
+    document.body.classList.add('glitch-on');
+    setTimeout(function () { document.body.classList.remove('glitch-on'); }, 110);
+  });
 })();
 
 // 4. Acid flashbacks — rare full-page colour invert (gated behind AUTO mode).
 (function acid() {
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) return;
-  function fire() {
-    if (!document.hidden && document.documentElement.getAttribute('data-auto') === 'on') {
-      document.body.classList.add('acid-on');
-      setTimeout(function () { document.body.classList.remove('acid-on'); }, 720);
-    }
-    setTimeout(fire, 28000 + Math.random() * 38000);
-  }
-  setTimeout(fire, 14000);
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  scheduleAutoEffect(14000, 28000, 38000, function () {
+    document.body.classList.add('acid-on');
+    setTimeout(function () { document.body.classList.remove('acid-on'); }, 720);
+  });
 })();
 
-// 5. "Receiving" ticker — random signal phrases (gated behind AUTO mode).
+// 5. "Receiving" ticker — lazily creates DOM node only when first toast fires.
 (function receiving() {
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var listEl = document.querySelector('[data-ep-count]');
   var epCount = (listEl && listEl.getAttribute('data-ep-count')) || '';
   var phrases = [
@@ -134,20 +145,18 @@
     'SCANNING \u00B7 FIELD FREQ',
     'LISTENING \u00B7 SPIRIT IN THE WIRE'
   ];
-  var node = document.createElement('div');
-  node.className = 'receiving';
-  node.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(node);
-  function fire() {
-    if (!document.hidden && document.documentElement.getAttribute('data-auto') === 'on') {
-      var p = phrases[Math.floor(Math.random() * phrases.length)];
-      node.textContent = '\u21B3 ' + p;
-      node.classList.add('show');
-      setTimeout(function () { node.classList.remove('show'); }, 1800);
+  var node = null;
+  scheduleAutoEffect(5500, 7000, 9000, function () {
+    if (!node) {
+      node = document.createElement('div');
+      node.className = 'receiving';
+      node.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(node);
     }
-    setTimeout(fire, 7000 + Math.random() * 9000);
-  }
-  setTimeout(fire, 5500);
+    node.textContent = '\u21B3 ' + phrases[Math.floor(Math.random() * phrases.length)];
+    node.classList.add('show');
+    setTimeout(function () { node.classList.remove('show'); }, 1800);
+  });
 })();
 
 // 6. Live Berlin <-> Santa Cruz field clock in the hero metadata.
